@@ -1,0 +1,3 @@
+# Archive compatibility. Not every archive package exists in every release.
+unrar
+7zip

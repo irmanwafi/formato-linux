@@ -1,0 +1,17 @@
+# Nice-to-have integration. Missing packages are reported, not fatal.
+vlc-plugin-access-extra
+vlc-plugin-visualization
+libavcodec-extra
+gstreamer1.0-libav
+gstreamer1.0-plugins-bad
+gstreamer1.0-plugins-ugly
+pdfarranger
+poppler-utils
+thunar-archive-plugin
+unrar
+fonts-jetbrains-mono
+fonts-noto-color-emoji
+gvfs-fuse
+exfatprogs
+exfat-fuse
+ntfs-3g

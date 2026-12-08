@@ -1,0 +1,622 @@
+#!/usr/bin/env bash
+# formato - reusable Linux workstation blueprint
+set -Eeuo pipefail
+
+FORMATO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export FORMATO_ROOT
+
+# shellcheck source=../lib/core.sh
+source "$FORMATO_ROOT/lib/core.sh"
+# shellcheck source=../lib/state.sh
+source "$FORMATO_ROOT/lib/state.sh"
+# shellcheck source=../lib/system.sh
+source "$FORMATO_ROOT/lib/system.sh"
+# shellcheck source=../lib/apt.sh
+source "$FORMATO_ROOT/lib/apt.sh"
+# shellcheck source=../lib/verify.sh
+source "$FORMATO_ROOT/lib/verify.sh"
+# shellcheck source=../lib/apps.sh
+source "$FORMATO_ROOT/lib/apps.sh"
+# shellcheck source=../lib/desktop.sh
+source "$FORMATO_ROOT/lib/desktop.sh"
+
+FORMATO_COMMAND=""
+FORMATO_PROFILE="${FORMATO_PROFILE:-}"
+FORMATO_ONLY=""
+FORMATO_SKIP=""
+FORMATO_YES=0
+FORMATO_DRY_RUN=0
+FORMATO_VERBOSE=0
+FORMATO_STRICT=0
+PROFILE_FILE=""
+PROFILE_DIR=""
+PROFILE_STEPS=()
+
+usage() {
+  # shellcheck disable=SC2153 # assigned in lib/core.sh
+  cat <<EOF
+formato $FORMATO_VERSION
+
+Usage:
+  formato <command> [options]
+
+Commands:
+  list                  List profiles and mark the current host
+  plan                  Show every step and package without changing anything
+  apply                 Apply a profile to this machine
+  verify                Check that the profile is correctly installed
+  doctor                Print read-only diagnostics for support
+  logs                  Show the latest log
+  version               Print version
+  help                  Print this help
+
+Options:
+  --profile NAME        Profile directory name or path (auto-detected when possible)
+  --only PREFIX         Run or plan only steps whose filename starts with PREFIX
+  --skip PREFIX         Skip steps whose filename starts with PREFIX
+  --yes, -y             Do not ask for confirmation
+  --dry-run             Apply in plan mode: log actions, change nothing
+  --verbose, -v         Show detailed log lines on the console
+  --strict              Verification: warnings count as failures
+  -h, --help            Print this help
+
+Examples:
+  ./bin/formato plan --profile xubuntu-26.04-desktop
+  ./bin/formato apply --profile xubuntu-26.04-desktop
+  ./bin/formato verify --profile xubuntu-26.04-desktop
+EOF
+}
+
+profile_files() {
+  local file
+  for file in "$FORMATO_ROOT"/profiles/*/profile.sh; do
+    [ -e "$file" ] || continue
+    printf '%s\n' "$file"
+  done
+}
+
+profile_field() {
+  local file="$1"
+  local field="$2"
+  (
+    unset PROFILE_ID PROFILE_NAME PROFILE_OS_IDS PROFILE_VERSION PROFILE_ARCH
+    unset PROFILE_ROLE PROFILE_STATUS PROFILE_DESCRIPTION PROFILE_MIN_DISK_GB
+    unset PROFILE_MIN_RAM_GB PROFILE_REQUIRES_SESSION
+    # shellcheck disable=SC1090
+    . "$file"
+    eval "printf '%s' \"\${$field:-}\""
+  )
+}
+
+resolve_profile() {
+  local file ids version matches count
+  if [ -n "$FORMATO_PROFILE" ]; then
+    if [ -f "$FORMATO_ROOT/profiles/$FORMATO_PROFILE/profile.sh" ]; then
+      printf '%s\n' "$FORMATO_ROOT/profiles/$FORMATO_PROFILE/profile.sh"
+      return 0
+    fi
+    if [ -f "$FORMATO_PROFILE" ]; then
+      printf '%s\n' "$FORMATO_PROFILE"
+      return 0
+    fi
+    if [ -f "$FORMATO_PROFILE/profile.sh" ]; then
+      printf '%s\n' "$FORMATO_PROFILE/profile.sh"
+      return 0
+    fi
+    die "Profile not found: $FORMATO_PROFILE"
+  fi
+
+  matches=""
+  while IFS= read -r file; do
+    [ -n "$file" ] || continue
+    ids="$(profile_field "$file" PROFILE_OS_IDS)"
+    version="$(profile_field "$file" PROFILE_VERSION)"
+    if os_matches "$ids" "$version"; then
+      matches="${matches}${file}"$'\n'
+    fi
+  done <<EOF
+$(profile_files)
+EOF
+
+  count="$(printf '%s' "$matches" | grep -c . || true)"
+  if [ "$count" -eq 1 ]; then
+    printf '%s' "$matches" | head -n 1
+    return 0
+  fi
+  if [ "$count" -gt 1 ]; then
+    die "Several profiles match this host. Choose one with --profile. Options: $(printf '%s' "$matches" | xargs -n1 basename 2>/dev/null | tr '\n' ' ')"
+  fi
+
+  if [ "$FORMATO_COMMAND" = "plan" ]; then
+    count="$(profile_files | grep -c . || true)"
+    if [ "$count" -eq 1 ]; then
+      warn "This host does not match the only available profile; planning is safe."
+      profile_files | head -n 1
+      return 0
+    fi
+  fi
+
+  die "No profile matches $(os_summary). Use --profile to choose one, or add a profile for this distribution."
+}
+
+load_profile() {
+  PROFILE_FILE="$(resolve_profile)"
+  PROFILE_DIR="$(cd "$(dirname "$PROFILE_FILE")" && pwd)"
+  # shellcheck disable=SC1090
+  . "$PROFILE_FILE"
+
+  : "${PROFILE_ID:?profile.sh must set PROFILE_ID}"
+  : "${PROFILE_NAME:?profile.sh must set PROFILE_NAME}"
+  : "${PROFILE_OS_IDS:?profile.sh must set PROFILE_OS_IDS}"
+  : "${PROFILE_VERSION:?profile.sh must set PROFILE_VERSION}"
+  : "${PROFILE_STATUS:?profile.sh must set PROFILE_STATUS}"
+
+  PROFILE_PACKAGE_DIR="$PROFILE_DIR/packages"
+  PROFILE_VERIFY="$PROFILE_DIR/verify.sh"
+  [ -d "$PROFILE_DIR/steps" ] || die "No steps directory: $PROFILE_DIR/steps"
+  [ -f "$PROFILE_VERIFY" ] || die "No verify script: $PROFILE_VERIFY"
+
+  PROFILE_STEPS=()
+  local step
+  while IFS= read -r step; do
+    [ -n "$step" ] || continue
+    PROFILE_STEPS+=("$step")
+  done <<EOF
+$(find "$PROFILE_DIR/steps" -maxdepth 1 -type f -name '*.sh' | sort)
+EOF
+  [ "${#PROFILE_STEPS[@]}" -gt 0 ] || die "No steps found in $PROFILE_DIR/steps"
+
+  export PROFILE_ID PROFILE_NAME PROFILE_STATUS PROFILE_OS_IDS PROFILE_VERSION
+  export PROFILE_DIR PROFILE_PACKAGE_DIR PROFILE_VERIFY
+  export FORMATO_PROFILE_DIR="$PROFILE_DIR"
+  export FORMATO_USER="$USER"
+  export FORMATO_HOME="$HOME"
+  export FORMATO_FAILURE_FILE FORMATO_ACTION_FILE FORMATO_BACKUP_DIR FORMATO_RUN_DIR
+}
+
+step_selected() {
+  local step="$1"
+  local base
+  base="$(basename "$step" .sh)"
+  if [ -n "$FORMATO_ONLY" ]; then
+    case "$base" in
+      "$FORMATO_ONLY"*) ;;
+      *) return 1 ;;
+    esac
+  fi
+  if [ -n "$FORMATO_SKIP" ]; then
+    case "$base" in
+      "$FORMATO_SKIP"*) return 1 ;;
+    esac
+  fi
+  return 0
+}
+
+step_title() {
+  local step="$1"
+  local title
+  title="$( ( . "$step"; if have step_title; then step_title; else basename "$step" .sh; fi ) 2>/dev/null || true)"
+  if [ -z "$title" ]; then
+    title="$(basename "$step" .sh)"
+  fi
+  printf '%s\n' "$title"
+}
+
+# run_step must not be called from an if/&&/|| condition. Bash disables
+# errexit for a function invoked there, including its subshell, which would
+# let a failed step report success. Callers use: set +e; run_step ...; status=$?
+
+run_step() {
+  local step="$1"
+  local action="$2"
+  local status=0
+  local errexit_was_on=0
+  case $- in
+    *e*) errexit_was_on=1 ;;
+  esac
+  set +e
+  (
+    # shellcheck disable=SC1090
+    . "$step"
+    set -e
+    if [ "$action" = "plan" ]; then
+      step_plan
+    else
+      step_apply
+    fi
+  )
+  status=$?
+  if [ "$errexit_was_on" = 1 ]; then
+    set -e
+  else
+    set +e
+  fi
+  return "$status"
+}
+
+cmd_list() {
+  local file id name version status ids marker
+  printf '%-30s %-26s %-10s %-12s %s\n' "PROFILE" "NAME" "VERSION" "STATUS" "HOST"
+  printf '%-30s %-26s %-10s %-12s %s\n' "-------" "----" "-------" "------" "----"
+  while IFS= read -r file; do
+    [ -n "$file" ] || continue
+    id="$(profile_field "$file" PROFILE_ID)"
+    name="$(profile_field "$file" PROFILE_NAME)"
+    ids="$(profile_field "$file" PROFILE_OS_IDS)"
+    version="$(profile_field "$file" PROFILE_VERSION)"
+    status="$(profile_field "$file" PROFILE_STATUS)"
+    marker=""
+    if os_matches "$ids" "$version"; then
+      marker="current"
+    fi
+    printf '%-30s %-26s %-10s %-12s %s\n' "$id" "$name" "$version" "$status" "$marker"
+  done <<EOF
+$(profile_files)
+EOF
+}
+
+cmd_plan() {
+  load_profile
+  init_state
+  FORMATO_DRY_RUN=1
+  export FORMATO_DRY_RUN FORMATO_VERBOSE
+
+  section "Plan: $PROFILE_NAME"
+  say "Host: $(os_summary)"
+  if os_matches "$PROFILE_OS_IDS" "$PROFILE_VERSION"; then
+    ok "This profile matches the current host."
+  else
+    warn "This host does not match the profile. Apply will refuse to run here."
+  fi
+  say "Log: $FORMATO_LOG"
+
+  local step index=0 total=0 step_status=0
+  for step in "${PROFILE_STEPS[@]}"; do
+    step_selected "$step" && total=$((total + 1))
+  done
+
+  for step in "${PROFILE_STEPS[@]}"; do
+    step_selected "$step" || continue
+    index=$((index + 1))
+    section "[$index/$total] $(step_title "$step")"
+    set +e
+    run_step "$step" plan
+    step_status=$?
+    set -e
+    if [ "$step_status" -ne 0 ]; then
+      die "Plan failed in $(basename "$step")."
+    fi
+  done
+
+  section "Plan complete"
+  say "Steps: $total"
+  say "No system changes were made."
+  say "Run the same command with apply on the Xubuntu machine."
+}
+
+cmd_apply() {
+  load_profile
+  assert_supported_target "$PROFILE_OS_IDS" "$PROFILE_VERSION"
+  if is_root; then
+    die "Run as your normal user. The script asks for sudo only when needed."
+  fi
+  init_state
+
+  export FORMATO_DRY_RUN FORMATO_YES FORMATO_VERBOSE
+  export FORMATO_LOG FORMATO_STATE_HOME
+
+  section "Formato: $PROFILE_NAME"
+  say "Host: $(hostname) - $(os_summary)"
+  say "User: $USER"
+  say "Log: $FORMATO_LOG"
+  say "State: $FORMATO_RUN_DIR"
+  say ""
+  say "This profile will:"
+  say "  - update the system and install desktop applications"
+  say "  - add official Chrome, VS Code, Discord, TradingView, Bitwarden, ArtCraft, and Claude Code"
+  say "  - apply a macOS-inspired XFCE appearance and a Plank dock"
+  say "  - enable the firewall and automatic security updates"
+  say "  - back up every configuration file it replaces"
+  say ""
+  if is_dry_run; then
+    say "Dry run enabled. No system changes will be made."
+  elif ! is_yes; then
+    confirm "Continue?" || die "Cancelled."
+  fi
+
+  if ! is_dry_run; then
+    sudo -v || die "sudo is required to install system packages."
+    start_sudo_keepalive
+    trap 'stop_sudo_keepalive' EXIT
+  fi
+
+  if session_available; then
+    FORMATO_SESSION=1
+  else
+    FORMATO_SESSION=0
+    warn "No graphical session detected. The desktop appearance step will be deferred."
+  fi
+  export FORMATO_SESSION
+
+  trap 'on_error $LINENO' ERR
+
+  local step index=0 total=0 step_status=0
+  for step in "${PROFILE_STEPS[@]}"; do
+    step_selected "$step" && total=$((total + 1))
+  done
+
+  for step in "${PROFILE_STEPS[@]}"; do
+    step_selected "$step" || continue
+    index=$((index + 1))
+    section "[$index/$total] $(step_title "$step")"
+    trap - ERR
+    set +e
+    run_step "$step" apply
+    step_status=$?
+    set -e
+    trap 'on_error $LINENO' ERR
+    if [ "$step_status" -ne 0 ]; then
+      error "Step failed: $(basename "$step")"
+      error "Log: $FORMATO_LOG"
+      exit 1
+    fi
+  done
+
+  trap - ERR
+  print_run_result
+}
+
+on_error() {
+  local code=$?
+  local line="$1"
+  trap - ERR
+  error "Unexpected failure at line $line (exit $code)."
+  error "Log: $FORMATO_LOG"
+  exit "$code"
+}
+
+print_run_result() {
+  local label text
+  section "Result"
+
+  local failures actions
+  failures="$(count_lines "$FORMATO_FAILURE_FILE")"
+  actions="$(count_lines "$FORMATO_ACTION_FILE")"
+
+  if [ "$failures" -gt 0 ]; then
+    warn "Optional components that failed:"
+    while IFS=$'\t' read -r label text; do
+      [ -n "$label" ] && printf '  - %s: %s\n' "$label" "$text"
+    done <"$FORMATO_FAILURE_FILE"
+  else
+    ok "No optional component failures recorded."
+  fi
+
+  if [ "$actions" -gt 0 ]; then
+    say ""
+    say "Manual actions:"
+    while IFS=$'\t' read -r label text; do
+      [ -n "$label" ] && printf '  - %s: %s\n' "$label" "$text"
+    done <"$FORMATO_ACTION_FILE"
+  fi
+
+  if reboot_required; then
+    say ""
+    warn "A reboot is required to finish kernel, driver, or firmware changes."
+  fi
+
+  say ""
+  say "Verification:"
+  if run_verification; then
+    ok "Verification passed."
+  else
+    warn "Verification reported failures. Review the table above."
+  fi
+
+  say ""
+  say "Log: $FORMATO_LOG"
+  say "If the desktop looks wrong, log out and back in before changing anything."
+}
+
+run_verification() {
+  local report tmp status
+  tmp="$(mktemp "${TMPDIR:-/tmp}/formato-verify.XXXXXX")"
+  set +e
+  (
+    # shellcheck disable=SC1090
+    . "$PROFILE_VERIFY"
+    verify_all
+  ) >"$tmp" 2>&1
+  status=$?
+  set -e
+  cat "$tmp"
+  report="$(save_verify_report "$(cat "$tmp")" || true)"
+  if [ -n "$report" ]; then
+    detail "Verification report: $report"
+  fi
+  rm -f "$tmp"
+  return "$status"
+}
+
+cmd_verify() {
+  load_profile
+  assert_supported_target "$PROFILE_OS_IDS" "$PROFILE_VERSION"
+  init_state
+  export FORMATO_STRICT FORMATO_VERBOSE FORMATO_DRY_RUN
+
+  section "Verify: $PROFILE_NAME"
+  say "Host: $(hostname) - $(os_summary)"
+  if session_available; then
+    FORMATO_SESSION=1
+  else
+    FORMATO_SESSION=0
+    warn "No graphical session detected; desktop checks will be reported as warnings."
+  fi
+  export FORMATO_SESSION
+
+  local status=0
+  if ! run_verification; then
+    status=1
+  fi
+  say ""
+  say "Log: $FORMATO_LOG"
+  exit "$status"
+}
+
+cmd_doctor() {
+  init_state
+  section "Formato doctor"
+  say "Version: $FORMATO_VERSION"
+  say "Repo: $FORMATO_ROOT"
+  say "Log: $FORMATO_LOG"
+
+  section "System"
+  print_system_summary
+
+  section "Desktop"
+  if session_available; then
+    ok "Graphical session reachable."
+    printf '  %-22s %s\n' "Session" "${XDG_SESSION_TYPE:-unknown}"
+    printf '  %-22s %s\n' "Desktop" "${XDG_CURRENT_DESKTOP:-unknown}"
+  else
+    warn "No graphical session reachable from this shell."
+  fi
+
+  section "Updates and package health"
+  printf '  %-22s %s\n' "Reboot required" "$(reboot_required && printf 'yes' || printf 'no')"
+  printf '  %-22s %s\n' "Unattended upgrades" "$(systemctl is-enabled unattended-upgrades 2>/dev/null || printf 'unknown')"
+  printf '  %-22s %s\n' "Firewall" "$(sudo -n ufw status 2>/dev/null | head -n 1 || printf 'permission denied')"
+  printf '  %-22s %s\n' "Apt lock" "$(apt_lock_free && printf 'free' || printf 'held')"
+  if apt-get check >/dev/null 2>&1; then
+    printf '  %-22s %s\n' "Apt state" "ok"
+  else
+    printf '  %-22s %s\n' "Apt state" "needs attention"
+  fi
+  local dpkg_audit failed_units
+  dpkg_audit="$(dpkg --audit 2>/dev/null || true)"
+  if [ -n "$dpkg_audit" ]; then
+    printf '  %-22s %s\n' "Dpkg audit" "needs attention"
+    printf '%s\n' "$dpkg_audit" | sed 's/^/    /'
+  else
+    printf '  %-22s %s\n' "Dpkg audit" "ok"
+  fi
+
+  section "Failed services"
+  failed_units="$(systemctl --failed --no-legend 2>/dev/null || true)"
+  if [ -n "$failed_units" ]; then
+    printf '%s\n' "$failed_units" | sed 's/^/  /'
+  else
+    printf '  none\n'
+  fi
+
+  section "Applications"
+  for command in google-chrome code discord vlc claude flatpak snap; do
+    if have "$command"; then
+      printf '  %-22s %s\n' "$command" "$(command -v "$command")"
+    else
+      printf '  %-22s %s\n' "$command" "missing"
+    fi
+  done
+  if have snap; then
+    printf '  %-22s\n' "Snaps"
+    snap list 2>/dev/null | sed 's/^/    /'
+  fi
+  if have flatpak; then
+    printf '  %-22s\n' "Flatpaks"
+    flatpak list --app --columns=application,version 2>/dev/null | sed 's/^/    /'
+  fi
+
+  section "Storage"
+  df -h / 2>/dev/null | sed 's/^/  /'
+  printf '  %-22s %s\n' "TRIM timer" "$(systemctl is-enabled fstrim.timer 2>/dev/null || printf 'unknown')"
+
+  section "Logs"
+  say "State: $FORMATO_STATE_HOME"
+  say "Latest: $(latest_log)"
+}
+
+cmd_logs() {
+  local latest
+  latest="$(latest_log)"
+  if [ -f "$latest" ]; then
+    say "Log: $latest"
+    tail -n 60 "$latest"
+  else
+    warn "No log found yet at $latest"
+  fi
+}
+
+main() {
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --profile)
+        [ "$#" -ge 2 ] || die "--profile needs a value"
+        FORMATO_PROFILE="$2"
+        shift 2
+        ;;
+      --only)
+        [ "$#" -ge 2 ] || die "--only needs a value"
+        FORMATO_ONLY="$2"
+        shift 2
+        ;;
+      --skip)
+        [ "$#" -ge 2 ] || die "--skip needs a value"
+        FORMATO_SKIP="$2"
+        shift 2
+        ;;
+      --yes|-y)
+        FORMATO_YES=1
+        shift
+        ;;
+      --dry-run)
+        FORMATO_DRY_RUN=1
+        shift
+        ;;
+      --verbose|-v)
+        FORMATO_VERBOSE=1
+        shift
+        ;;
+      --strict)
+        FORMATO_STRICT=1
+        shift
+        ;;
+      -h|--help)
+        usage
+        exit 0
+        ;;
+      -*)
+        usage >&2
+        die "Unknown option: $1"
+        ;;
+      *)
+        if [ -z "$FORMATO_COMMAND" ]; then
+          FORMATO_COMMAND="$1"
+        else
+          die "Unexpected argument: $1"
+        fi
+        shift
+        ;;
+    esac
+  done
+
+  if [ -z "$FORMATO_COMMAND" ]; then
+    FORMATO_COMMAND="help"
+  fi
+
+  case "$FORMATO_COMMAND" in
+    list) cmd_list ;;
+    plan) cmd_plan ;;
+    apply) cmd_apply ;;
+    verify) cmd_verify ;;
+    doctor) cmd_doctor ;;
+    logs) cmd_logs ;;
+    version) printf '%s\n' "$FORMATO_VERSION" ;;
+    help) usage ;;
+    *)
+      usage >&2
+      die "Unknown command: $FORMATO_COMMAND"
+      ;;
+  esac
+}
+
+main "$@"

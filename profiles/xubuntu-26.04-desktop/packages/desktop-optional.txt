@@ -1,0 +1,8 @@
+# Theme build dependencies and fallback assets.
+papirus-icon-theme
+sassc
+meson
+ninja-build
+libglib2.0-dev-bin
+libxml2-utils
+gtk2-engines-murrine

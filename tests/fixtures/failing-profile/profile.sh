@@ -1,0 +1,11 @@
+PROFILE_ID="failing-profile"
+PROFILE_NAME="Failing Test Profile"
+PROFILE_OS_IDS="xubuntu"
+PROFILE_VERSION="26.04"
+PROFILE_ARCH="amd64"
+PROFILE_ROLE="test"
+PROFILE_STATUS="test"
+PROFILE_DESCRIPTION="Used by tests to prove a failed step aborts the run."
+PROFILE_MIN_DISK_GB=1
+PROFILE_MIN_RAM_GB=1
+PROFILE_REQUIRES_SESSION=0

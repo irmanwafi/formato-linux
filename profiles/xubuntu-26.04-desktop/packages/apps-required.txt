@@ -1,0 +1,15 @@
+# Everyday applications. A failure here fails the step.
+vlc
+atril
+engrampa
+fonts-inter
+fonts-liberation2
+fonts-crosextra-carlito
+fonts-crosextra-caladea
+libreoffice-gtk3
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+gnome-disk-utility
+pavucontrol
+gvfs-backends

@@ -1,0 +1,11 @@
+PROFILE_ID="xubuntu-26.04-desktop"
+PROFILE_NAME="Xubuntu 26.04 LTS Desktop"
+PROFILE_OS_IDS="xubuntu"
+PROFILE_VERSION="26.04"
+PROFILE_ARCH="amd64"
+PROFILE_ROLE="desktop"
+PROFILE_STATUS="phase-1"
+PROFILE_DESCRIPTION="Complete everyday desktop for a non-technical user, with a macOS-inspired XFCE experience."
+PROFILE_MIN_DISK_GB=15
+PROFILE_MIN_RAM_GB=4
+PROFILE_REQUIRES_SESSION=1

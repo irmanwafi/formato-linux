@@ -1,0 +1,11 @@
+.DS_Store
+*.swp
+*.swo
+*.log
+site/.tmp/
+.formato/
+
+.playwright-mcp/
+site*.png
+site.tmp/
+tests/.state/

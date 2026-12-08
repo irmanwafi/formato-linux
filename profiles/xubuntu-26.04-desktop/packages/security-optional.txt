@@ -1,0 +1,3 @@
+# Snapshot tool. Configuration needs a backup destination and is completed
+# with the user after setup.
+timeshift

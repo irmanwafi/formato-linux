@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1A062E"/>
+      <stop offset="0.42" stop-color="#2A0B4A"/>
+      <stop offset="0.72" stop-color="#5B1F73"/>
+      <stop offset="1" stop-color="#8B3FA8"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#B26AD0" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#B26AD0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#1F68B0" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#1F68B0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7F4FB" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#F7F4FB" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#F7F4FB" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="150"/>
+    </filter>
+    <filter id="soft-small" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="45"/>
+    </filter>
+  </defs>
+
+  <rect width="3840" height="2160" fill="url(#bg)"/>
+  <ellipse cx="1180" cy="380" rx="1100" ry="720" fill="url(#glowA)" filter="url(#soft)"/>
+  <ellipse cx="3120" cy="1680" rx="1200" ry="760" fill="url(#glowB)" filter="url(#soft)"/>
+
+  <g filter="url(#soft-small)" opacity="0.55">
+    <path d="M-300 1580 C 520 1260, 1080 1900, 1760 1560 S 2940 1180, 4140 1500 L 4140 2280 L -300 2280 Z" fill="#2A0B4A"/>
+    <path d="M-300 1760 C 680 1420, 1240 2040, 2020 1700 S 3200 1360, 4140 1680 L 4140 2280 L -300 2280 Z" fill="#5B1F73" opacity="0.75"/>
+  </g>
+
+  <g fill="none" stroke="url(#wave)">
+    <path d="M-200 1480 C 560 1180, 1140 1760, 1840 1460 S 3020 1120, 4040 1400" stroke-width="3"/>
+    <path d="M-200 1560 C 620 1260, 1200 1840, 1900 1540 S 3080 1200, 4040 1480" stroke-width="2"/>
+    <path d="M-200 1640 C 680 1340, 1260 1920, 1960 1620 S 3140 1280, 4040 1560" stroke-width="1.5"/>
+  </g>
+
+  <g opacity="0.5">
+    <circle cx="2960" cy="640" r="5" fill="#F7F4FB"/>
+    <circle cx="3180" cy="760" r="3" fill="#F7F4FB"/>
+    <circle cx="2760" cy="840" r="4" fill="#F7F4FB"/>
+    <circle cx="3380" cy="520" r="2.5" fill="#F7F4FB"/>
+    <circle cx="860" cy="980" r="3" fill="#F7F4FB"/>
+  </g>
+</svg>

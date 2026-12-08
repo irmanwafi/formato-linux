@@ -1,0 +1,8 @@
+NAME="Xubuntu"
+VERSION="26.04 LTS (Resolute Raccoon)"
+ID=xubuntu
+ID_LIKE=ubuntu
+PRETTY_NAME="Xubuntu 26.04 LTS"
+VERSION_ID="26.04"
+VERSION_CODENAME=resolute
+UBUNTU_CODENAME=resolute
