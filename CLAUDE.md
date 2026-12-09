@@ -2,14 +2,15 @@
 
 ## Mission
 
-`setup.html` at the repo root is the product: a self-contained, offline, copy-paste setup guide for a fresh Xubuntu 26.04 LTS desktop. Lit pastes each block into the target machine by hand. There is no installer to run. The old CLI installer and all tooling are archived under `99-archive/` and are read-only reference, not something to develop or resurrect unless Lit asks.
+`setup.html` at the repo root is the product: a self-contained, offline, copy-paste setup guide for a fresh Xubuntu 26.04 LTS desktop. Lit pastes each block into the target machine by hand. There is no installer to run. The old CLI installer and tooling were removed (recoverable from git history, commits before `538344d`); do not rebuild them unless Lit asks.
 
 ## Repository shape
 
 - `setup.html`: the guide. The only artifact that matters day to day.
-- The guide must not change the desktop wallpaper: the stock Xubuntu wallpaper stays as shipped. The old formato wallpaper SVG is archived at `99-archive/assets/wallpaper/formato-dark.svg`.
+- The guide must not change the desktop wallpaper: the stock Xubuntu wallpaper stays as shipped.
 - Pendrive delivery: the page is opened from a pendrive on a machine with nothing on it. `setup.html` must never depend on this repo being on the target machine (no block reads from `~/formato-linux`).
 - `99-archive/research-notes.md`: the verified facts (package names, vendor URLs, xfconf and gsettings properties, WhiteSur pins). Read it before editing any command block.
+- `99-archive/docs/theme/fonts/`: the Geist woff2 files the font base64 comes from. Keep them.
 - `README.md`: one page. Explains how to open and follow the guide.
 
 ## Rules for setup.html
@@ -40,6 +41,6 @@
 
 ## Workflow
 
-- Commit and push after each verified change. The target machine pulls the repo and opens `setup.html` from disk.
+- Commit and push after each verified change. Lit copies `setup.html` to a pendrive; remind about re-copying it when the guide changes.
 - When adding an app: add a section with the official channel, verify the URL with curl first, and record the facts in `99-archive/research-notes.md`.
-- Do not grow the root. Anything not needed to follow the guide belongs in `99-archive/`.
+- Do not grow the root. Anything not needed to follow the guide does not belong in this repo; delete it (git history keeps it) or park it in `99-archive/`.

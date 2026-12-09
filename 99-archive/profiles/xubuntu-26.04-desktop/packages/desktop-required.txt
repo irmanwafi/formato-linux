@@ -1,5 +1,0 @@
-plank
-librsvg2-common
-dconf-cli
-libglib2.0-bin
-xdg-utils
