@@ -4,7 +4,7 @@ Copy-paste setup for Xubuntu 26.04 LTS. One HTML file, every command block has a
 
 ## Start
 
-1. Copy `setup.html` to a pendrive.
+1. Copy `xubuntu-setup.html` to a pendrive.
 2. Plug it into the fresh Xubuntu machine and double-click the file.
 3. Top to bottom: Copy a block, paste into the terminal with Ctrl+Shift+V, wait, take the next block.
 
