@@ -2,65 +2,43 @@
 
 ## Mission
 
-Maintain `~/litrepo/formato-linux` as a reusable Linux setup blueprint. Phase 1 is a complete desktop profile for a non-technical Xubuntu 26.04 LTS user. Future profiles cover other Ubuntu flavors, Ubuntu Server, and other distributions without mixing incompatible configuration.
+`setup.html` at the repo root is the product: a self-contained, offline, copy-paste setup guide for a fresh Xubuntu 26.04 LTS desktop. Lit pastes each block into the target machine by hand. There is no installer to run. The old CLI installer and all tooling are archived under `99-archive/` and are read-only reference, not something to develop or resurrect unless Lit asks.
 
-## Current profile
+## Repository shape
 
-- `profiles/xubuntu-26.04-desktop/`
-- Target: `ID=xubuntu`, `VERSION_ID=26.04`, amd64, XFCE 4.20, default X11 session.
-- The repo may be developed on macOS. `plan` must work there. `apply` must refuse to run on a non-target host.
+- `setup.html`: the guide. The only artifact that matters day to day.
+- `assets/wallpaper/formato-dark.svg`: referenced by a block in the guide, keep it in place.
+- `99-archive/research-notes.md`: the verified facts (package names, vendor URLs, xfconf and gsettings properties, WhiteSur pins). Read it before editing any command block.
+- `README.md`: one page. Explains how to open and follow the guide.
 
-## Commands
+## Rules for setup.html
 
-```bash
-./bin/formato list
-./bin/formato plan --profile xubuntu-26.04-desktop
-./bin/formato apply --profile xubuntu-26.04-desktop
-./bin/formato verify --profile xubuntu-26.04-desktop
-./bin/formato doctor
-make check
-make site
-```
+- Self-contained: inline CSS and JS, fonts embedded as base64 from `99-archive/docs/theme/fonts/`. Never add `href="http`, `src="http`, `@import`, or `url(http`. The font base64 blocks live in the `<style>` tag; the regeneration one-liner is in an HTML comment at the top of the file.
+- Geist Sans and Geist Mono only. Light and dark via `prefers-color-scheme`. Print styles hide the Copy buttons. No em dashes. No emojis.
+- Every command lives in a `.cmd` block with a Copy button. Blocks are independent and safe to re-run.
+- Escape `&`, `<`, and `>` inside `<code>` as HTML entities. A wrong entity silently breaks a pasted command.
+- One block per logical action. Long blocks are acceptable; never merge blocks that a user may want to run at different times.
+- Order matters: preflight before installs, theme after apps, security last.
 
-`make check` is the required local gate before reporting work as done.
+## Rules for commands
 
-## Architecture rules
+- Official channels only: vendor apt repos with deb822 `.sources` plus `/etc/apt/keyrings`, vendor `.deb`, Snap Store, Flatpak. No PPAs, no download aggregators, no `curl | bash`.
+- Download to a file, then run or install it.
+- Never use `apt-key`. Use `Signed-By`.
+- Use `7zip`, not `p7zip-full` (removed in 26.04).
+- Theme installs pin exact upstream commits (see research notes). Fallback is Greybird and Papirus.
+- Never flash firmware, repartition, change encryption, force a reboot, or install an SSH server. Proprietary GPU drivers are reported (ubuntu-drivers devices), not installed.
+- Anything optional and skippable gets `|| true` so a failure does not punish the next line.
 
-- `bin/formato` is the only entry point. Shared logic lives in `lib/`. Profiles own OS-specific decisions.
-- A step file defines `step_title`, `step_plan`, and `step_apply`. Steps run in a subshell with `set -e`.
-- Every mutating helper honors `FORMATO_DRY_RUN`. If you add a helper that writes, installs, or restarts something, add the dry-run guard before using it in a step.
-- Package names are listed once in `profiles/<profile>/packages/*.txt`. Install and verify read the same files.
-- Every replaced file is backed up through `backup_path`. Do not overwrite user files directly.
-- Optional third-party components use `soft`, which records a failure and continues. Core OS changes fail fast.
-- Do not use `apt-key`. Use `/etc/apt/keyrings` plus deb822 `.sources` with `Signed-By`.
-- Never pipe a download into a shell. Download to a file, validate it, then run it.
-- Do not add a profile for another distribution until its package names, repositories, and verification checks are real.
+## Verification before committing changes to the guide
 
-## Target environment rules
+1. `grep -nE 'href="http|src="http|@import|url\(http' setup.html` must return nothing.
+2. No em dashes in any tracked file.
+3. Open the page in a browser (Playwright on `file://`), click at least one Copy button, screenshot light, dark, and 360px wide. No horizontal overflow.
+4. Spot-check a few `<code>` blocks' rendered text against the intended commands (heredocs and `&format=deb` are the usual escape failures).
 
-- Inspect before acting. Do not assume hardware, drivers, or session state.
-- Never flash firmware, repartition disks, change encryption, or force a reboot automatically.
-- Keep the firewall denying inbound traffic unless an SSH server is active.
-- Do not install an SSH server or remote-access agent by default.
-- No secrets in logs, scripts, docs, or commits.
+## Workflow
 
-## User experience
-
-- The target user is non-technical. Console output must say what is happening, why it matters, and what to do next.
-- Ask for confirmation once, then run. Do not scatter prompts through the install.
-- On failure, show the failing component and the log path. Do not tell the user to read the whole log.
-- End with a short result table and any manual actions.
-
-## Known constraints
-
-- The live Xubuntu host is not reachable from the Mac at the start of Phase 1. The repo is built and statically verified; `verify` on the target is the acceptance test.
-- WhiteSur is third-party and may break on future GTK releases. Fallback is Greybird plus Papirus.
-- Timeshift needs a user-chosen destination. The setup installs it and records the manual action.
-- XFCE 4.20 Wayland is not used. X11 is the supported session for this profile.
-
-## Documentation
-
-- Markdown is the source of truth. `site/` is generated by `tools/build-site.sh`.
-- Read `docs/architecture.md` before changing the layout.
-- Record non-obvious choices as an ADR in `docs/decisions/`.
-- Use Geist Sans and Geist Mono for HTML and documents.
+- Commit and push after each verified change. The target machine pulls the repo and opens `setup.html` from disk.
+- When adding an app: add a section with the official channel, verify the URL with curl first, and record the facts in `99-archive/research-notes.md`.
+- Do not grow the root. Anything not needed to follow the guide belongs in `99-archive/`.

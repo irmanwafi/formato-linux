@@ -1,115 +1,53 @@
 # formato-linux
 
-Blueprint for one fresh **Xubuntu 26.04 LTS** laptop. It installs applications, desktop appearance, security, and recovery.
+Copy-paste setup for **Xubuntu 26.04 LTS**. One HTML page. Every command block has a Copy button. No installer, no scripts to run.
 
-Run it on the Xubuntu laptop, not on the Mac.
+## Start
 
-## The only commands you need
-
-On the Xubuntu laptop, open a terminal inside the desktop session:
+On the Xubuntu laptop:
 
 ```bash
 git clone https://github.com/irmanwafi/formato-linux.git ~/formato-linux
 cd ~/formato-linux
-./bin/formato plan
-./bin/formato apply
-./bin/formato verify
+xdg-open setup.html
 ```
 
-If the repository is already on the laptop:
+(Or open `setup.html` by double-clicking it in Thunar.)
 
-```bash
-cd ~/formato-linux
-git pull --ff-only
-./bin/formato plan
-./bin/formato apply
-./bin/formato verify
-```
+Then follow the page top to bottom: copy a block, paste it into the terminal with Ctrl+Shift+V, wait, take the next block. That is the whole method. The page works offline and can be kept on the machine.
 
-`./setup.sh` does the same as `apply`, with a short explanation first.
+## What the page installs
 
-## What those three commands do
+System update, base tools, firmware and driver reporting, codecs, VLC, LibreOffice, Atril, Engrampa, PDF Arranger, fonts, Chrome, VS Code, Discord, TradingView, Bitwarden, ArtCraft, Claude Code, the WhiteSur macOS-style theme, the Plank dock, wallpaper, default apps, UFW firewall, automatic security updates, SSD TRIM, and Timeshift.
 
-| Command | What happens |
-| --- | --- |
-| `./bin/formato plan` | Prints every step and package. Changes nothing. Safe to run first. |
-| `./bin/formato apply` | Asks for confirmation, asks for your sudo password, then installs. Takes about 20 to 40 minutes. |
-| `./bin/formato verify` | Prints PASS, WARN, or FAIL for every required piece. This is the acceptance check. |
+Nothing runs by itself. Nothing auto-opens apps. You choose when to paste each block.
 
-Stop after `plan` if the list looks wrong.
-
-## Where the code is
+## Repository map
 
 | Path | What it is |
 | --- | --- |
-| `bin/formato` | The entry point. You run this. |
-| `profiles/xubuntu-26.04-desktop/steps/` | The actual installation commands, numbered `00` to `60`. Read these to change behavior. |
-| `profiles/xubuntu-26.04-desktop/packages/` | Package lists used by install and verify. |
-| `profiles/xubuntu-26.04-desktop/verify.sh` | The acceptance checks. |
-| `lib/` | Shared helper functions. You do not run these directly. |
-| `docs/` | Longer notes: architecture, decisions, operations, troubleshooting. |
-| `site/index.html` | The same documentation as one offline HTML page. |
-| `tests/run.sh` | The repository's own checks. |
-
-You do not need to read `lib/` or `docs/` to use the blueprint. Start with `plan`, then read the numbered step files if you want to know exactly what will run.
-
-## What it installs
-
-| Area | Contents |
-| --- | --- |
-| System | Package updates, base tools, CPU microcode, firmware metadata, open video acceleration |
-| Browser | Google Chrome from Google's signed apt repository. Firefox stays. |
-| Development | Visual Studio Code from Microsoft's signed apt repository. Claude Code native CLI. |
-| Apps | Discord, TradingView, Bitwarden, ArtCraft |
-| Documents | LibreOffice, Atril, Engrampa, PDF Arranger, document fonts |
-| Media | VLC, codecs, GStreamer plugins, archive tools, exFAT and NTFS support |
-| Desktop | WhiteSur theme, Inter font, Plank dock, window buttons on the left, custom wallpaper |
-| Security | UFW deny incoming, automatic security updates, journal cap, SSD TRIM |
-| Recovery | Timeshift installed. You choose the backup disk and schedule. |
-
-Proprietary GPU drivers are reported, not installed automatically. Use Software & Updates > Additional Drivers.
-
-No firmware is flashed. No SSH server is installed. No credentials are stored.
+| `setup.html` | The guide. This is the product. |
+| `assets/wallpaper/formato-dark.svg` | The wallpaper, copied into place by one block. |
+| `99-archive/` | The old CLI installer, tests, deep docs, and the site builder. Read-only reference. |
+| `99-archive/research-notes.md` | The distilled, verified facts behind every command in the guide. |
+| `README.md`, `CLAUDE.md` | This page and the maintenance rules. |
 
 ## Requirements
 
-- Xubuntu 26.04 LTS, amd64, standard XFCE desktop.
-- Normal user with sudo. Do not run the whole script as root.
-- Internet access to Ubuntu, Google, Microsoft, Snap Store, Flathub, and the ArtCraft remote.
-- At least 15 GB free on `/` and 4 GB RAM. 8 GB is recommended.
-- Run inside the graphical session. Over SSH, the appearance step is deferred and tells you how to finish it.
+- Xubuntu 26.04 LTS (26.04 or 26.04.1), amd64, standard XFCE desktop.
+- A normal user with sudo. Terminal runs inside the desktop session.
+- Internet to Ubuntu, Google, Microsoft, Snap Store, Flathub, GitHub, and getartcraft.com.
+- At least 15 GB free on / and 4 GB RAM. 8 GB recommended.
+- About 30 to 45 minutes.
 
-## What is safe
+## If a block fails
 
-- `plan` and `apply --dry-run` change nothing.
-- `apply` refuses to run unless the machine is Xubuntu 26.04 amd64.
-- Every replaced configuration file is backed up under `~/.local/state/formato/runs/<run-id>/backups/`.
-- Each run writes a log under `~/.local/state/formato/logs/`.
-- A failed core step stops the run. A failed optional app is reported and the run continues.
-- No disk formatting, repartitioning, firmware flashing, or forced reboot.
-
-## If it stops
-
-1. Read the `FAIL` line and the log path printed at the end.
-2. Run `./bin/formato doctor` for a read-only summary.
-3. Re-run only the failed step, for example:
-
-```bash
-./bin/formato apply --only 40 --yes
-```
-
-4. Run `./bin/formato verify` again.
-
-Common fixes are in `docs/troubleshooting.md`.
+Read the last error lines, fix the cause, and paste that block again. Every block is safe to re-run. The verified facts and vendor URLs are in `99-archive/research-notes.md` if something needs checking.
 
 ## Status
 
-- Built and checked on the development Mac: 47 repository tests, ShellCheck, dry-run planning, and a self-contained documentation page.
-- Not yet run on a Xubuntu laptop. No target was reachable.
-- The acceptance step is:
+The guide was checked against the Xubuntu 26.04 release notes, the Ubuntu 26.04 package archive, and each vendor's official documentation. It has not yet been run end to end on the laptop; section 16 (final check) is the acceptance test.
 
-```bash
-./bin/formato verify
-```
+## Deleted or broken something?
 
-on the laptop itself.
+The stock Xubuntu look is recoverable: set themes back with Settings, Appearance, and remove the dock by deleting `~/.config/autostart/plank.desktop` and right-clicking the dock to quit it. System-wide rollback is Timeshift.
