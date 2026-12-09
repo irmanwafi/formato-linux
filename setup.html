@@ -243,6 +243,7 @@ tr:last-child td { border-bottom: none; }
       <li><a href="#s15">Timeshift backups</a></li>
       <li><a href="#s16">Cleanup and final check</a></li>
       <li><a href="#s17">After install checklist</a></li>
+      <li><a href="#s18">Update everything, any time</a></li>
     </ol>
   </nav>
 </div>
@@ -493,7 +494,7 @@ bash /tmp/WhiteSur-cursors/install.sh</code></pre>
 
 <section id="s13">
   <h2><span class="sec-num">13</span>macOS look: dock and defaults</h2>
-  <p class="section-intro">Applies the theme to XFCE, sets window buttons on the left, configures the Plank dock at the bottom, sets the wallpaper, makes Chrome the default browser and the ArtCraft office apps the default document apps, and sets the terminal font. Run this while logged in to the desktop.</p>
+  <p class="section-intro">Applies the theme to XFCE, sets window buttons on the left, configures the Plank dock at the bottom, makes Chrome the default browser and the ArtCraft office apps the default document apps, and sets the terminal font. The desktop wallpaper stays as Xubuntu shipped it. Run this while logged in to the desktop.</p>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">apply XFCE theme settings</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>xfset() { xfconf-query -c "$1" -p "$2" -s "$3" 2&gt;/dev/null || xfconf-query -c "$1" -p "$2" -n -t "$4" -s "$3"; }
@@ -597,18 +598,6 @@ plank &gt;/dev/null 2&gt;&amp;1 &amp;</code></pre>
   </div>
   <p class="expected">The dock appears at the bottom with the pinned apps. The panel restarts with the new size.</p>
   <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">set the wallpaper</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>mkdir -p "$HOME/.local/share/backgrounds/formato"
-cp ~/formato-linux/assets/wallpaper/formato-dark.svg "$HOME/.local/share/backgrounds/formato/"
-for prop in $(xfconf-query -c xfce4-desktop -l | grep '/last-image$'); do
-  xfconf-query -c xfce4-desktop -p "$prop" -s "$HOME/.local/share/backgrounds/formato/formato-dark.svg"
-done
-for prop in $(xfconf-query -c xfce4-desktop -l | grep '/image-style$'); do
-  xfconf-query -c xfce4-desktop -p "$prop" -s 5
-done</code></pre>
-  </div>
-  <p class="expected">The desktop background changes to the purple formato wallpaper on every workspace.</p>
-  <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">default applications</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>xdg-settings set default-web-browser google-chrome.desktop
 xdg-mime default google-chrome.desktop text/html application/xhtml+xml x-scheme-handler/http x-scheme-handler/https
@@ -707,9 +696,29 @@ fc-list 2&gt;/dev/null | grep -q 'JetBrainsMono Nerd Font' &amp;&amp; echo "OK n
       <tr><td>Printer and scanner</td><td>Settings, Printers, Add Printer. Scanners open in Document Scanner.</td></tr>
       <tr><td>Bluetooth</td><td>Bluetooth manager in the menu: pair the device, test it.</td></tr>
       <tr><td>Default apps</td><td>Already set in section 13. Change under Settings, Default Applications if you prefer something else.</td></tr>
-      <tr><td>Updates</td><td>Security updates run automatically. Leave the machine powered on sometimes. A notification appears when a reboot is needed.</td></tr>
+      <tr><td>Updates</td><td>Security updates run automatically. Leave the machine powered on sometimes. A notification appears when a reboot is needed. For a full manual pass over everything, run section 18.</td></tr>
     </tbody>
   </table>
+</section>
+
+<section id="s18">
+  <h2><span class="sec-num">18</span>Update everything, any time</h2>
+  <p class="section-intro">One block for weeks or months after setup. It brings every installed channel current in one paste: apt (Chrome, Brave, VS Code), snaps (TradingView, Bitwarden), flatpaks (the ArtCraft office apps), Claude Code, and a firmware report. Safe to run as often as you like.</p>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">update everything</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo apt update
+sudo apt full-upgrade -y
+sudo apt autoremove -y
+sudo apt clean
+sudo snap refresh 2&gt;/dev/null || true
+flatpak update --user -y --noninteractive 2&gt;/dev/null || true
+claude update 2&gt;/dev/null || true
+fwupdmgr refresh 2&gt;/dev/null || true
+fwupdmgr get-updates 2&gt;/dev/null || true
+[ -f /var/run/reboot-required ] &amp;&amp; echo "REBOOT REQUIRED" || echo "No reboot required"</code></pre>
+  </div>
+  <div class="note"><strong>Firmware is report-only here.</strong> If fwupdmgr lists updates, read them and apply deliberately with <code>fwupdmgr update</code> when you are ready: firmware updates flash the device and need a reboot. Discord updates itself. The WhiteSur theme is pinned to exact commits and is not touched by this block.</div>
+  <p class="expected">Everything current. If REBOOT REQUIRED appears, restart the machine.</p>
 </section>
 
 </main>

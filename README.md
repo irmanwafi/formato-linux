@@ -4,21 +4,15 @@ Copy-paste setup for **Xubuntu 26.04 LTS**. One HTML page. Every command block h
 
 ## Start
 
-On the Xubuntu laptop:
+Copy `setup.html` to a pendrive (FAT32 or exFAT; both mount on a fresh Xubuntu), plug it into the Xubuntu machine, and double-click the file to open it in a browser. The page works fully offline and the repo does not need to be on the target machine.
 
-```bash
-git clone https://github.com/irmanwafi/formato-linux.git ~/formato-linux
-cd ~/formato-linux
-xdg-open setup.html
-```
+Then follow the page top to bottom: copy a block, paste it into the terminal with Ctrl+Shift+V, wait, take the next block. That is the whole method.
 
-(Or open `setup.html` by double-clicking it in Thunar.)
-
-Then follow the page top to bottom: copy a block, paste it into the terminal with Ctrl+Shift+V, wait, take the next block. That is the whole method. The page works offline and can be kept on the machine.
+(Alternative: `git clone https://github.com/irmanwafi/formato-linux.git` anywhere and open `setup.html` from the clone.)
 
 ## What the page installs
 
-System update, base tools, firmware and driver reporting, codecs, VLC, LibreOffice (fallback), Atril, Engrampa, fonts, Chrome and Brave (Chrome stays the default browser), VS Code, Discord, TradingView, Bitwarden, the ArtCraft office apps PdfCraft, WordCraft, DeckCraft, and GridCraft, set as the default apps for PDF, Word, PowerPoint, Excel, and CSV files, Claude Code, JetBrainsMono Nerd Font for the terminal, the WhiteSur macOS-style theme, the Plank dock, wallpaper, UFW firewall, automatic security updates, SSD TRIM, and Timeshift.
+System update, base tools (git, curl, jq, 7zip, and more), firmware and driver reporting, codecs, VLC, LibreOffice (fallback), Atril, Engrampa, fonts, Chrome and Brave (Chrome stays the default browser), VS Code, Discord, TradingView, Bitwarden, the ArtCraft office apps PdfCraft, WordCraft, DeckCraft, and GridCraft, set as the default apps for PDF, Word, PowerPoint, Excel, and CSV files, Claude Code, JetBrainsMono Nerd Font for the terminal, the WhiteSur macOS-style theme, the Plank dock, UFW firewall, automatic security updates, SSD TRIM, and Timeshift. The stock Xubuntu wallpaper is not changed. Section 18 is an all-in-one update block for any day after setup.
 
 Nothing runs by itself. Nothing auto-opens apps. You choose when to paste each block.
 
@@ -27,7 +21,7 @@ Nothing runs by itself. Nothing auto-opens apps. You choose when to paste each b
 | Path | What it is |
 | --- | --- |
 | `setup.html` | The guide. This is the product. |
-| `assets/wallpaper/formato-dark.svg` | The wallpaper, copied into place by one block. |
+| `99-archive/assets/wallpaper/formato-dark.svg` | The old formato wallpaper, archived. No block applies it. |
 | `99-archive/` | The old CLI installer, tests, deep docs, and the site builder. Read-only reference. |
 | `99-archive/research-notes.md` | The distilled, verified facts behind every command in the guide. |
 | `README.md`, `CLAUDE.md` | This page and the maintenance rules. |

@@ -7,7 +7,8 @@
 ## Repository shape
 
 - `setup.html`: the guide. The only artifact that matters day to day.
-- `assets/wallpaper/formato-dark.svg`: referenced by a block in the guide, keep it in place.
+- The guide must not change the desktop wallpaper: the stock Xubuntu wallpaper stays as shipped. The old formato wallpaper SVG is archived at `99-archive/assets/wallpaper/formato-dark.svg`.
+- Pendrive delivery: the page is opened from a pendrive on a machine with nothing on it. `setup.html` must never depend on this repo being on the target machine (no block reads from `~/formato-linux`).
 - `99-archive/research-notes.md`: the verified facts (package names, vendor URLs, xfconf and gsettings properties, WhiteSur pins). Read it before editing any command block.
 - `README.md`: one page. Explains how to open and follow the guide.
 
