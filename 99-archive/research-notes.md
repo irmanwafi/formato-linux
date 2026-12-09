@@ -31,8 +31,22 @@ Distilled from the research behind the archived installer in this folder. Checke
 | Discord | vendor deb | https://discord.com/api/download?platform=linux&format=deb (redirects to stable.dl2.discordapp.net). Package name `discord`. Self-updates after install; deb is a bootstrapper that installs into the home directory. |
 | TradingView | snap | `sudo snap install tradingview`. Publisher TradingView. https://snapcraft.io/tradingview |
 | Bitwarden | snap | `sudo snap install bitwarden` then `sudo snap connect bitwarden:password-manager-service`. Publisher 8bit Solutions LLC, verified. https://snapcraft.io/bitwarden |
-| ArtCraft | Flatpak OCI remote | remote `https://getartcraft.com/artcraft-oci.flatpakrepo`, launcher app id `ai.storyteller.artcraft-launcher`, Studio `ai.artcraft.app`. Add flathub first for runtimes. https://getartcraft.com/linux |
+| Brave | apt repo | key `https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg` (binary keyring, install to `/usr/share/keyrings/`), repo file `https://brave-browser-apt-release.s3.brave.com/brave-browser.sources` (vendor-shipped deb822, `Signed-By: /usr/share/keyrings/brave-browser-archive-keyring.gpg`, suites stable, components main, arch amd64 arm64). Package `brave-browser`. `brave_core.asc` returned 404 on 2026-12-09, do not use it. Brave recommends the native repo over their snap/flatpak. https://brave.com/linux/ |
+| ArtCraft | Flatpak OCI remote | remote `https://getartcraft.com/artcraft-oci.flatpakrepo`. Office four (guide installs these): `ai.storyteller.pdfcraft`, `ai.storyteller.wordcraft`, `ai.storyteller.deckcraft`, `ai.storyteller.gridcraft`, branch stable, confirmed from each app's `.flatpakref` (`Url=oci+https://getartcraft.com`, RuntimeRepo flathub). Launcher id `ai.storyteller.artcraft-launcher` if ever wanted. Add flathub first for runtimes. https://getartcraft.com/linux |
 | Claude Code | native installer | `curl -fsSL https://claude.ai/install.sh -o file` then `bash file`. Installs to `~/.local/bin/claude`, no Node.js needed, self-updates. https://code.claude.com/docs/en/setup |
+
+## ArtCraft app maturity (checked 2026-12-09, getartcraft.com)
+
+- PdfCraft: early alpha. WordCraft (0.20.2): in development. DeckCraft: in development. GridCraft: in development.
+- Flatpak user installs export desktop files as `~/.local/share/flatpak/exports/share/applications/ai.storyteller.<app>.desktop` (the desktop id equals the app id). This is what `xdg-mime default` and Plank dockitems reference.
+- LibreOffice is kept installed in the guide as the fallback for formats the ArtCraft apps cannot open yet.
+
+## Terminal font: JetBrainsMono Nerd Font (checked 2026-12-09)
+
+- Source: ryanoasis/nerd-fonts GitHub releases. Pinned `v3.5.1` (published 2026-08-21), asset `JetBrainsMono.zip`, verified HTTP 200. Not packaged in the Ubuntu archive.
+- The zip contains three sub-families. `JetBrainsMonoNerdFont-*.ttf` is family "JetBrainsMono Nerd Font" (the one the terminal uses). `JetBrainsMonoNerdFontMono-*.ttf` and `JetBrainsMonoNerdFontPropo-*.ttf` are variants; the guide installs only the first family.
+- Install location `~/.local/share/fonts/nerd-fonts/` plus `fc-cache -f ~/.local/share/fonts`. No sudo needed.
+- xfce4-terminal 1.1.x stores settings in xfconf channel `xfce4-terminal`, property `/font-name` (string, includes size, for example `JetBrainsMono Nerd Font 10`). Older `~/.config/xfce4/terminal/terminalrc` migrates automatically on first 1.1.x run. If the property does not exist yet, create it: `xfconf-query -c xfce4-terminal -p /font-name -n -t string -s VALUE`. A new terminal window picks it up.
 
 ## WhiteSur theme (macOS look), by vinceliuice
 
@@ -70,4 +84,4 @@ Distilled from the research behind the archived installer in this folder. Checke
 
 ## Vendor endpoints verified reachable (2026-12-08, from the Mac)
 
-All returned HTTP 200: dl.google.com repo + key, packages.microsoft.com repo + key, getartcraft.com flatpakrepo, claude.ai/install.sh.
+All returned HTTP 200: dl.google.com repo + key, packages.microsoft.com repo + key, brave-browser-apt-release.s3.brave.com keyring + sources + dists/stable/Release, getartcraft.com flatpakrepo + the four office app `.flatpakref` files, claude.ai/install.sh, github.com ryanoasis/nerd-fonts v3.5.1 JetBrainsMono.zip.

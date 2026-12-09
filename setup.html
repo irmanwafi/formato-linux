@@ -231,7 +231,7 @@ tr:last-child td { border-bottom: none; }
       <li><a href="#s03">System update and base tools</a></li>
       <li><a href="#s04">Hardware, firmware, drivers</a></li>
       <li><a href="#s05">Everyday applications</a></li>
-      <li><a href="#s06">Google Chrome</a></li>
+      <li><a href="#s06">Chrome and Brave</a></li>
       <li><a href="#s07">Visual Studio Code</a></li>
       <li><a href="#s08">Discord</a></li>
       <li><a href="#s09">TradingView and Bitwarden</a></li>
@@ -259,7 +259,7 @@ tr:last-child td { border-bottom: none; }
     <li>sudo asks for your password once in a while. That is normal. Type it and press Enter.</li>
   </ol>
   <div class="note"><strong>Do not paste several blocks at once.</strong> One block at a time keeps failures visible and easy to fix. If a block ends with an error, read the last lines, fix the cause, and paste that block again. Re-running a block is always safe.</div>
-  <p class="section-intro">What you end up with: a fully updated system, Chrome, VS Code, Discord, TradingView, Bitwarden, ArtCraft, Claude Code, LibreOffice, VLC, PDF and archive tools, a macOS-style dark theme with a bottom dock, a firewall, automatic security updates, and Timeshift for recovery.</p>
+  <p class="section-intro">What you end up with: a fully updated system, Chrome and Brave, VS Code, Discord, TradingView, Bitwarden, the ArtCraft office apps (PdfCraft, WordCraft, DeckCraft, GridCraft) as the default PDF and Office document apps, Claude Code, LibreOffice as a fallback, VLC, archive tools, a macOS-style dark theme with a bottom dock, a terminal in JetBrainsMono Nerd Font, a firewall, automatic security updates, and Timeshift for recovery.</p>
 </section>
 
 <section id="s02">
@@ -326,7 +326,7 @@ ubuntu-drivers devices</code></pre>
   <p class="section-intro">Media, office, documents, fonts, codecs, removable-drive support. One block, a few minutes.</p>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">apt install</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo apt install -y vlc atril engrampa pdfarranger poppler-utils thunar-archive-plugin \
+    <pre><code>sudo apt install -y vlc atril engrampa poppler-utils thunar-archive-plugin \
   fonts-inter fonts-jetbrains-mono fonts-noto-color-emoji \
   fonts-liberation2 fonts-crosextra-carlito fonts-crosextra-caladea \
   libreoffice-gtk3 libreoffice-writer libreoffice-calc libreoffice-impress \
@@ -334,12 +334,12 @@ ubuntu-drivers devices</code></pre>
   libavcodec-extra gstreamer1.0-libav gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly \
   exfatprogs exfat-fuse ntfs-3g unrar</code></pre>
   </div>
-  <p class="expected">VLC plays video, PDFs open in Atril, archives open in Engrampa, LibreOffice starts, exFAT and NTFS drives mount.</p>
+  <p class="expected">VLC plays video, archives open in Engrampa, LibreOffice starts, exFAT and NTFS drives mount. PDFs open in Atril for now; section 13 moves them to PdfCraft.</p>
 </section>
 
 <section id="s06">
-  <h2><span class="sec-num">06</span>Google Chrome</h2>
-  <p class="section-intro">Chrome comes from Google's own signed repository, so it updates with apt forever after.</p>
+  <h2><span class="sec-num">06</span>Chrome and Brave</h2>
+  <p class="section-intro">Both browsers come from their own signed repositories, so they update with apt forever after. Chrome stays the default browser; Brave is installed alongside it.</p>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">install Google's signing key</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>sudo mkdir -p /etc/apt/keyrings
@@ -359,6 +359,20 @@ sudo apt update
 sudo apt install -y google-chrome-stable</code></pre>
   </div>
   <p class="expected">google-chrome-stable installs. Chrome appears in the application menu.</p>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">install Brave's signing key</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>curl -fsSL https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg -o /tmp/brave-browser-archive-keyring.gpg
+sudo install -m 644 /tmp/brave-browser-archive-keyring.gpg /usr/share/keyrings/brave-browser-archive-keyring.gpg</code></pre>
+  </div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">add repository and install</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>curl -fsSL https://brave-browser-apt-release.s3.brave.com/brave-browser.sources -o /tmp/brave-browser.sources
+sudo install -m 644 /tmp/brave-browser.sources /etc/apt/sources.list.d/brave-browser.sources
+rm -f /tmp/brave-browser-archive-keyring.gpg /tmp/brave-browser.sources
+sudo apt update
+sudo apt install -y brave-browser</code></pre>
+  </div>
+  <p class="expected">brave-browser installs and appears in the application menu next to Chrome. Chrome remains the default browser.</p>
 </section>
 
 <section id="s07">
@@ -407,15 +421,16 @@ sudo snap connect bitwarden:password-manager-service 2&gt;/dev/null || true</cod
 
 <section id="s10">
   <h2><span class="sec-num">10</span>Flatpak and ArtCraft</h2>
-  <p class="section-intro">Flatpak is added here, then the official ArtCraft remote, then the ArtCraft launcher, which installs and updates the ArtCraft apps.</p>
+  <p class="section-intro">Flatpak is added here, then the official ArtCraft remote, then the four office apps directly: PdfCraft, WordCraft, DeckCraft, and GridCraft.</p>
   <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">flatpak setup</span><button class="copy-btn" type="button">Copy</button></div>
+    <div class="cmd-head"><span class="cmd-label">flatpak setup and ArtCraft office apps</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>sudo apt install -y flatpak xdg-desktop-portal-gtk
 flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 flatpak remote-add --user --if-not-exists artcraft-oci https://getartcraft.com/artcraft-oci.flatpakrepo
-flatpak install --user -y --noninteractive artcraft-oci ai.storyteller.artcraft-launcher</code></pre>
+flatpak install --user -y --noninteractive artcraft-oci ai.storyteller.pdfcraft ai.storyteller.wordcraft ai.storyteller.deckcraft ai.storyteller.gridcraft</code></pre>
   </div>
-  <p class="expected">The launcher installs. Open it from the menu and pick the ArtCraft apps you want.</p>
+  <div class="note"><strong>Maturity.</strong> PdfCraft is an early alpha and WordCraft, DeckCraft, and GridCraft are still in development. LibreOffice stays installed, so nothing breaks if a format is not supported yet.</div>
+  <p class="expected">The four ArtCraft office apps install and appear in the application menu. Updates come with <code>flatpak update</code>, which section 16 runs.</p>
 </section>
 
 <section id="s11">
@@ -478,7 +493,7 @@ bash /tmp/WhiteSur-cursors/install.sh</code></pre>
 
 <section id="s13">
   <h2><span class="sec-num">13</span>macOS look: dock and defaults</h2>
-  <p class="section-intro">Applies the theme to XFCE, sets window buttons on the left, configures the Plank dock at the bottom, sets the wallpaper, and makes Chrome, Atril, VLC, Engrampa, and LibreOffice the default apps. Run this while logged in to the desktop.</p>
+  <p class="section-intro">Applies the theme to XFCE, sets window buttons on the left, configures the Plank dock at the bottom, sets the wallpaper, makes Chrome the default browser and the ArtCraft office apps the default document apps, and sets the terminal font. Run this while logged in to the desktop.</p>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">apply XFCE theme settings</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>xfset() { xfconf-query -c "$1" -p "$2" -s "$3" 2&gt;/dev/null || xfconf-query -c "$1" -p "$2" -n -t "$4" -s "$3"; }
@@ -553,9 +568,13 @@ cat &gt; ~/.config/plank/dock1/launchers/09-vlc.dockitem &lt;&lt;'EOF'
 [PlankDockItemPreferences]
 Launcher=file:///usr/share/applications/vlc.desktop
 EOF
-cat &gt; ~/.config/plank/dock1/launchers/10-artcraft.dockitem &lt;&lt;EOF
+cat &gt; ~/.config/plank/dock1/launchers/10-pdfcraft.dockitem &lt;&lt;EOF
 [PlankDockItemPreferences]
-Launcher=file://$HOME/.local/share/flatpak/exports/share/applications/ai.storyteller.artcraft-launcher.desktop
+Launcher=file://$HOME/.local/share/flatpak/exports/share/applications/ai.storyteller.pdfcraft.desktop
+EOF
+cat &gt; ~/.config/plank/dock1/launchers/11-brave.dockitem &lt;&lt;'EOF'
+[PlankDockItemPreferences]
+Launcher=file:///usr/share/applications/brave-browser.desktop
 EOF</code></pre>
   </div>
   <div class="cmd">
@@ -593,13 +612,24 @@ done</code></pre>
     <div class="cmd-head"><span class="cmd-label">default applications</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>xdg-settings set default-web-browser google-chrome.desktop
 xdg-mime default google-chrome.desktop text/html application/xhtml+xml x-scheme-handler/http x-scheme-handler/https
-xdg-mime default atril.desktop application/pdf
+xdg-mime default ai.storyteller.pdfcraft.desktop application/pdf
+xdg-mime default ai.storyteller.wordcraft.desktop application/msword application/vnd.openxmlformats-officedocument.wordprocessingml.document application/vnd.oasis.opendocument.text text/rtf
+xdg-mime default ai.storyteller.deckcraft.desktop application/vnd.ms-powerpoint application/vnd.openxmlformats-officedocument.presentationml.presentation application/vnd.oasis.opendocument.presentation
+xdg-mime default ai.storyteller.gridcraft.desktop application/vnd.ms-excel application/vnd.openxmlformats-officedocument.spreadsheetml.sheet application/vnd.oasis.opendocument.spreadsheet text/csv
 xdg-mime default engrampa.desktop application/zip application/x-7z-compressed application/x-tar application/gzip application/x-xz application/x-rar
-xdg-mime default vlc.desktop video/mp4 video/x-matroska video/webm video/x-msvideo video/quicktime audio/mpeg audio/flac audio/ogg audio/x-wav
-xdg-mime default libreoffice-writer.desktop application/msword application/vnd.openxmlformats-officedocument.wordprocessingml.document application/vnd.oasis.opendocument.text
-xdg-mime default libreoffice-calc.desktop application/vnd.ms-excel application/vnd.openxmlformats-officedocument.spreadsheetml.sheet application/vnd.oasis.opendocument.spreadsheet
-xdg-mime default libreoffice-impress.desktop application/vnd.ms-powerpoint application/vnd.openxmlformats-officedocument.presentationml.presentation application/vnd.oasis.opendocument.presentation</code></pre>
+xdg-mime default vlc.desktop video/mp4 video/x-matroska video/webm video/x-msvideo video/quicktime audio/mpeg audio/flac audio/ogg audio/x-wav</code></pre>
   </div>
+  <p class="expected">PDFs open in PdfCraft, .docx and .odt in WordCraft, .pptx and .odp in DeckCraft, .xlsx, .ods, and .csv in GridCraft. Chrome stays the default browser.</p>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">terminal font (JetBrainsMono Nerd Font)</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>mkdir -p ~/.local/share/fonts/nerd-fonts
+curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.zip -o /tmp/JetBrainsMono.zip
+unzip -oq /tmp/JetBrainsMono.zip 'JetBrainsMonoNerdFont-*.ttf' -d ~/.local/share/fonts/nerd-fonts
+rm -f /tmp/JetBrainsMono.zip
+fc-cache -f ~/.local/share/fonts
+xfconf-query -c xfce4-terminal -p /font-name -s "JetBrainsMono Nerd Font 10" 2&gt;/dev/null || xfconf-query -c xfce4-terminal -p /font-name -n -t string -s "JetBrainsMono Nerd Font 10"</code></pre>
+  </div>
+  <p class="expected">Open a new terminal window: it now uses JetBrainsMono Nerd Font. If it did not apply, open the terminal Preferences and pick JetBrainsMono Nerd Font.</p>
 </section>
 
 <section id="s14">
@@ -649,14 +679,16 @@ sudo systemctl enable --now fstrim.timer</code></pre>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">cleanup</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>sudo apt autoremove -y
-sudo apt clean</code></pre>
+sudo apt clean
+flatpak update --user -y --noninteractive 2&gt;/dev/null || true</code></pre>
   </div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">final check</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>echo "OS: $(grep PRETTY_NAME /etc/os-release)"
-for c in google-chrome code discord vlc claude plank flatpak; do command -v $c &gt;/dev/null 2&gt;&amp;1 &amp;&amp; echo "OK $c" || echo "MISSING $c"; done
+for c in google-chrome brave-browser code discord vlc claude plank flatpak; do command -v $c &gt;/dev/null 2&gt;&amp;1 &amp;&amp; echo "OK $c" || echo "MISSING $c"; done
 snap list | grep -E 'tradingview|bitwarden' || echo "snap check: none found"
-flatpak list --user --app 2&gt;/dev/null | grep artcraft || echo "flatpak check: launcher not found"
+flatpak list --user --app 2&gt;/dev/null | grep -E 'pdfcraft|wordcraft|deckcraft|gridcraft' || echo "flatpak check: office apps not found"
+fc-list 2&gt;/dev/null | grep -q 'JetBrainsMono Nerd Font' &amp;&amp; echo "OK nerd font" || echo "MISSING nerd font"
 [ -f /var/run/reboot-required ] &amp;&amp; echo "REBOOT REQUIRED" || echo "No reboot required"</code></pre>
   </div>
   <p class="expected">Every line shows OK. Any MISSING line means that earlier block needs a re-run.</p>
@@ -670,7 +702,7 @@ flatpak list --user --app 2&gt;/dev/null | grep artcraft || echo "flatpak check:
     <tbody>
       <tr><td>Reboot</td><td>If the final check said REBOOT REQUIRED, restart now.</td></tr>
       <tr><td>Log out and back in</td><td>Once, so every running app picks up the new theme.</td></tr>
-      <tr><td>Sign in</td><td>Chrome, Bitwarden, Discord, TradingView, VS Code as wanted. Open a terminal and run <code>claude</code> to sign in there.</td></tr>
+      <tr><td>Sign in</td><td>Chrome, Brave, Bitwarden, Discord, TradingView, VS Code as wanted. Open a terminal and run <code>claude</code> to sign in there.</td></tr>
       <tr><td>Timeshift</td><td>Choose the backup disk and schedule (section 15). Then create the <code>formato baseline</code> snapshot.</td></tr>
       <tr><td>Printer and scanner</td><td>Settings, Printers, Add Printer. Scanners open in Document Scanner.</td></tr>
       <tr><td>Bluetooth</td><td>Bluetooth manager in the menu: pair the device, test it.</td></tr>

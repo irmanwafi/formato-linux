@@ -18,7 +18,7 @@ Then follow the page top to bottom: copy a block, paste it into the terminal wit
 
 ## What the page installs
 
-System update, base tools, firmware and driver reporting, codecs, VLC, LibreOffice, Atril, Engrampa, PDF Arranger, fonts, Chrome, VS Code, Discord, TradingView, Bitwarden, ArtCraft, Claude Code, the WhiteSur macOS-style theme, the Plank dock, wallpaper, default apps, UFW firewall, automatic security updates, SSD TRIM, and Timeshift.
+System update, base tools, firmware and driver reporting, codecs, VLC, LibreOffice (fallback), Atril, Engrampa, fonts, Chrome and Brave (Chrome stays the default browser), VS Code, Discord, TradingView, Bitwarden, the ArtCraft office apps PdfCraft, WordCraft, DeckCraft, and GridCraft, set as the default apps for PDF, Word, PowerPoint, Excel, and CSV files, Claude Code, JetBrainsMono Nerd Font for the terminal, the WhiteSur macOS-style theme, the Plank dock, wallpaper, UFW firewall, automatic security updates, SSD TRIM, and Timeshift.
 
 Nothing runs by itself. Nothing auto-opens apps. You choose when to paste each block.
 
@@ -36,7 +36,7 @@ Nothing runs by itself. Nothing auto-opens apps. You choose when to paste each b
 
 - Xubuntu 26.04 LTS (26.04 or 26.04.1), amd64, standard XFCE desktop.
 - A normal user with sudo. Terminal runs inside the desktop session.
-- Internet to Ubuntu, Google, Microsoft, Snap Store, Flathub, GitHub, and getartcraft.com.
+- Internet to Ubuntu, Google, Microsoft, Brave, Snap Store, Flathub, GitHub, and getartcraft.com.
 - At least 15 GB free on / and 4 GB RAM. 8 GB recommended.
 - About 30 to 45 minutes.
 
