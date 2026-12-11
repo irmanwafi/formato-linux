@@ -221,6 +221,7 @@ tr:last-child td { border-bottom: none; }
   <nav class="toc" aria-label="Sections">
     <p>Sections</p>
     <ol>
+      <li><a href="#s00">Stack at a glance</a></li>
       <li><a href="#s01">How to use this page</a></li>
       <li><a href="#s02">Preflight: verify the machine</a></li>
       <li><a href="#s03">System update and base tools</a></li>
@@ -243,6 +244,26 @@ tr:last-child td { border-bottom: none; }
 </div>
 
 <main class="shell">
+<section id="s00">
+  <h2><span class="sec-num">00</span>Stack at a glance</h2>
+  <p class="section-intro">This is the 2026 stack this page builds, not a wish list. It is deliberately small: signed apt sources, no snaps, no themes, no local models. The AI model stack lives in the separate AI repo.</p>
+  <table class="checklist">
+    <thead><tr><th>Layer</th><th>What is in the build</th></tr></thead>
+    <tbody>
+      <tr><td>OS</td><td>Ubuntu 26.04.1 LTS, GNOME 50, Wayland, kernel 7.0. Supported to 2031.</td></tr>
+      <tr><td>Packages</td><td>APT-first, deb822 sources, signed vendor repos, no snapd on Classic. Mozilla Firefox and optional Thunderbird debs.</td></tr>
+      <tr><td>GPU</td><td>Ubuntu-recommended NVIDIA driver, Docker CE, NVIDIA Container Toolkit. No CUDA toolkit on the host.</td></tr>
+      <tr><td>Remote</td><td>Tailscale, OpenSSH restricted to the tailnet, GNOME Remote Desktop, Cockpit. No public ports.</td></tr>
+      <tr><td>AI and dev</td><td>Claude Code from Anthropic's apt repo, VS Code, Node 22, uv, build-essential, cmake, ninja, Git with SSH signing, GitHub CLI.</td></tr>
+      <tr><td>Office</td><td>ArtCraft Flatpak defaults for PDF and Office files, LibreOffice fallback, one-block revert.</td></tr>
+      <tr><td>Security</td><td>UFW tailnet-only, unattended-upgrades, AppArmor, telemetry removed.</td></tr>
+      <tr><td>Server</td><td>No automatic suspend, persistent journal, weekly fstrim, optional restic backups.</td></tr>
+      <tr><td>Not included</td><td>Local models, Ollama, Open WebUI, ComfyUI, Samba, PPAs, public SSH or RDP, themes.</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><strong>Version anchor:</strong> this stack was checked on 2026-12-12 against the Ubuntu 26.04 archive and vendor repositories. Re-check version-sensitive facts before treating it as current in a later year.</div>
+</section>
+
 <section id="s01">
   <h2><span class="sec-num">01</span>How to use this page</h2>
   <p class="section-intro">Ubuntu is already installed. This page turns it into a lean APT-first room PC and home server. It verifies the machine first, then removes snaps, installs the GPU and Docker foundation, sets up Tailscale-only remote access, and finishes the developer stack. Work top to bottom. One block at a time.</p>
@@ -254,6 +275,7 @@ tr:last-child td { border-bottom: none; }
   </ol>
   <div class="note"><strong>One block at a time.</strong> Do not paste several blocks at once. Every block is independent and safe to re-run. If a block fails, read the last error lines, fix the cause, and paste that block again.</div>
   <div class="note"><strong>This is a post-install guide.</strong> It does not repartition, change encryption, flash firmware, or reboot for you. It assumes a Classic Ubuntu install with a LUKS passphrase. If the preflight finds a <code>pc-kernel</code> snap, the install is TPM-backed FDE and snapd must stay. Stop before the snap removal block.</div>
+  <div class="note"><strong>A LUKS passphrase means remote reboots need a human.</strong> After a reboot or power loss, the machine stops at the LUKS prompt. Tailscale, SSH, RDP, and Cockpit are unavailable until someone types the passphrase at the keyboard. Keep the machine on a UPS, avoid automatic reboots, or revisit TPM FDE if you need unattended reboots. This guide does not add a remote-unlock mechanism.</div>
   <p class="section-intro">What you end up with: stock Ubuntu 26.04.1 GNOME on Wayland, no app snaps and no snapd, Mozilla Firefox and optional Thunderbird debs, Chrome, Bitwarden, Discord, the Ubuntu-recommended NVIDIA driver, Docker with the NVIDIA Container Toolkit, Tailscale-only SSH and RDP, Cockpit, ArtCraft office defaults, VS Code, Claude Code from Anthropic's apt repo, Git with SSH signing, and optional restic backups. The wallpaper and the stock Yaru theme stay as shipped.</p>
 </section>
 
@@ -296,7 +318,7 @@ mokutil --sb-state 2&gt;/dev/null || echo &quot;mokutil not installed&quot;</cod
     <div class="cmd-head"><span class="cmd-label">update and base tools</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>sudo apt update
 sudo apt full-upgrade -y
-sudo apt install -y build-essential curl wget git gnupg jq ripgrep fd-find tmux 7zip unzip zip rsync python3-venv python3-dev fonts-jetbrains-mono btop smartmontools nvme-cli</code></pre>
+sudo apt install -y build-essential cmake ninja-build pkg-config curl wget git gnupg jq ripgrep fd-find tmux 7zip unzip zip rsync python3-venv python3-dev fonts-jetbrains-mono btop smartmontools nvme-cli</code></pre>
   </div>
   <div class="note"><strong><code>fd-find</code> installs the binary as <code>fdfind</code>.</strong> That is normal on Ubuntu. Claude Code and most tools use <code>ripgrep</code>, which is installed as <code>rg</code>.</div>
   <div class="cmd">
@@ -305,6 +327,7 @@ sudo apt install -y build-essential curl wget git gnupg jq ripgrep fd-find tmux 
 sudo mkdir -p /etc/systemd/journald.conf.d
 sudo tee /etc/systemd/journald.conf.d/99-size.conf &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
 [Journal]
+Storage=persistent
 SystemMaxUse=500M
 EOF
 sudo systemctl restart systemd-journald</code></pre>
@@ -416,6 +439,22 @@ sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin d
 sudo usermod -aG docker &quot;$USER&quot;</code></pre>
   </div>
   <div class="note"><strong>Log out and back in before using Docker without sudo.</strong> Until then, use <code>sudo docker</code>. Membership in the <code>docker</code> group is effectively root on the host. This is a personal home server; keep it patched and do not run untrusted images.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Docker log rotation and live restore</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo mkdir -p /etc/docker
+sudo tee /etc/docker/daemon.json &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
+{
+  &quot;log-driver&quot;: &quot;json-file&quot;,
+  &quot;log-opts&quot;: {
+    &quot;max-size&quot;: &quot;10m&quot;,
+    &quot;max-file&quot;: &quot;3&quot;
+  },
+  &quot;live-restore&quot;: true
+}
+EOF
+sudo systemctl restart docker</code></pre>
+  </div>
+  <div class="note"><strong>Docker bypasses UFW.</strong> A container published with <code>-p 0.0.0.0:PORT:PORT</code> is reachable on the LAN even though UFW denies incoming. Bind published ports to <code>127.0.0.1</code> or use Tailscale Serve. The separate AI repo must follow this rule. The daemon file above also rotates container logs and keeps containers running when Docker restarts.</div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">NVIDIA Container Toolkit</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey -o /tmp/nvidia-container-toolkit.gpg
@@ -837,6 +876,7 @@ sudo systemctl enable --now unattended-upgrades
 systemctl status unattended-upgrades --no-pager</code></pre>
   </div>
   <div class="note"><strong>Security updates are automatic. Reboots are not.</strong> Kernel and driver updates may require a reboot. Pick a monthly reboot window, or reboot when convenient. The guide never forces it.</div>
+  <div class="note"><strong>unattended-upgrades covers Ubuntu security origins, not every vendor repo.</strong> Docker, Tailscale, Claude Code, VS Code, Chrome, and Mozilla update with the section 17 block. Run it monthly, or add a systemd timer if you want it automatic.</div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">remove Ubuntu telemetry</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>sudo apt purge -y ubuntu-report ubuntu-insights whoopsie 2&gt;/dev/null || true
@@ -935,7 +975,7 @@ sudo fwupdmgr get-updates 2&gt;/dev/null || true</code></pre>
       <tr><td>Desktop apps</td><td>Firefox, Chrome, Bitwarden, and Discord open. ArtCraft opens a PDF and a DOCX.</td></tr>
       <tr><td>Claude Code</td><td><code>claude --version</code> prints a version and <code>claude doctor</code> reports no errors.</td></tr>
       <tr><td>GitHub</td><td><code>ssh -T git@github.com</code> authenticates and a signed test commit shows Verified on GitHub.</td></tr>
-      <tr><td>Recovery</td><td>The LUKS recovery key, RDP password, and Tailscale account recovery are stored offline.</td></tr>
+      <tr><td>Recovery</td><td>The LUKS recovery key, a LUKS header backup, the RDP password, and Tailscale account recovery are stored offline.</td></tr>
       <tr><td>Backups</td><td>If restic is used, a test restore from the external disk succeeds.</td></tr>
     </tbody>
   </table>

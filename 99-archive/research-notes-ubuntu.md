@@ -42,6 +42,9 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 - Cockpit packages: `cockpit`, `cockpit-storaged`, `cockpit-networkmanager`, `cockpit-packagekit`. Enable `cockpit.socket`. Access is `https://<tailscale-ip>:9090`; the certificate is self-signed. UFW allows only `tailscale0`.
 - `gnome-remote-desktop`, `cockpit-*`, `openssh-server`, `restic`, `nvtop`, `smartmontools`, `nvme-cli`, `btop`, `flatpak`, and `xdg-desktop-portal-gnome` all return HTTP 200 on the resolute package index.
 - Always-on settings: `gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type 'nothing'` and mask `sleep.target`, `suspend.target`, `hibernate.target`, `hybrid-sleep.target`. This is deliberate for a home server.
+- Journald is set to `Storage=persistent` with a 500 MB cap. Logs survive reboots.
+- A LUKS passphrase means the machine is unreachable after a reboot until someone unlocks it at the keyboard. The guide warns about this and recommends a UPS or revisiting TPM FDE. It does not add a remote-unlock mechanism.
+- `unattended-upgrades` covers Ubuntu security origins. Docker, Tailscale, Claude Code, VS Code, Chrome, and Mozilla update through the guide's manual update block.
 - Telemetry removed: `ubuntu-report`, `ubuntu-insights`, `whoopsie`. `apport` stays for local diagnostics.
 - Backups: restic is optional and needs an external disk. Timeshift is system rollback, not a data backup.
 
@@ -50,17 +53,20 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 - Target GPU: NVIDIA GTX 1660 Super, 6GB VRAM, Turing. The guide installs the Ubuntu-recommended driver with `sudo ubuntu-drivers install`. Do not hardcode a driver version. Secure Boot may require MOK enrollment and a reboot; the guide never forces the reboot.
 - Docker apt repo: `https://download.docker.com/linux/ubuntu`, suite `resolute`, component `stable`, architectures `amd64`, key `https://download.docker.com/linux/ubuntu/gpg`. The `resolute` Release was published 2026-12-11. Packages: `docker-ce`, `docker-ce-cli`, `containerd.io`, `docker-buildx-plugin`, `docker-compose-plugin`.
 - NVIDIA Container Toolkit: key `https://nvidia.github.io/libnvidia-container/gpgkey`, flat repo `https://nvidia.github.io/libnvidia-container/stable/deb/amd64/`, package `nvidia-container-toolkit`. Configure with `sudo nvidia-ctk runtime configure --runtime=docker` and restart Docker. GPU smoke test is `sudo docker run --rm --gpus all ubuntu nvidia-smi`.
+- Docker daemon file: `json-file` logs capped at 10 MB x 3 and `live-restore: true`. This prevents unbounded container logs and keeps containers running when Docker restarts.
+- Docker bypasses UFW. A container published with `-p 0.0.0.0:PORT:PORT` is reachable on the LAN even when UFW denies incoming. The guide tells the reader to bind to `127.0.0.1` or use Tailscale Serve. The AI repo must follow the same rule.
 - No Ollama, Open WebUI, ComfyUI, or models in this guide. The separate AI repo owns that stack. The 6GB card is for light models at most; heavy ComfyUI and SDXL stay on the remote RTX server.
 
 ## Build decisions
 
 - The user chose: Classic LUKS install, ArtCraft for every office format, base plus Docker plus GPU, personal room PC and home server, Tailscale for remote access, Cockpit, Chrome, Bitwarden, Discord, no local AI in this guide.
 - Samba was not selected. Restic is optional. The guide keeps the stock Yaru theme and wallpaper.
-- The guide is 17 sections and 75 command blocks.
+- The guide is 18 sections and 76 command blocks. It opens with a stack-at-a-glance table.
+- Base tools include `cmake`, `ninja-build`, and `pkg-config` for native AI builds.
 
 ## Verification performed 2026-12-12
 
-- Every command block in the HTML was parsed and compared exactly against the source command strings. 75 of 75 matched. All 75 also pass `bash -n` syntax checking.
+- Every command block in the HTML was parsed and compared exactly against the source command strings. 76 of 76 matched. All 76 also pass `bash -n` syntax checking.
 - `grep -nE 'href="http|src="http|@import|url\(http' ubuntu-setup.html` returned nothing.
 - No em dashes, no emojis.
 - Playwright opened the page over a local HTTP server because the Playwright MCP blocks `file://`. The page made one network request, the HTML itself. The Geist fonts loaded from the inline base64. The Copy button changed to "Copied". There were no console errors.
@@ -72,6 +78,8 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 
 - The NVIDIA driver is not installed yet. Secure Boot MOK enrollment and a reboot may be required.
 - The snapd purge is not executed yet. The preflight must confirm `snap list pc-kernel` is empty first.
+- A LUKS passphrase and remote reboots conflict. After a power loss or reboot, the machine needs a human at the keyboard before Tailscale or SSH returns.
+- Docker published ports bypass UFW. The AI repo must bind to localhost or use Tailscale Serve.
 - ArtCraft office is alpha. Formatting or save failures are possible. Keep LibreOffice and backups.
 - `grdctl --system` is not documented in the resolute man page. Use the Remote Desktop settings GUI for login-screen access.
 - Docker and Tailscale `resolute` packages were verified from repository metadata, not from an installed system.
