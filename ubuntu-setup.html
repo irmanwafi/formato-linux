@@ -230,7 +230,7 @@ tr:last-child td { border-bottom: none; }
       <li><a href="#s06">Docker and the GPU container foundation</a></li>
       <li><a href="#s07">Remote access: Tailscale, SSH, RDP</a></li>
       <li><a href="#s08">Cockpit web admin</a></li>
-      <li><a href="#s09">Desktop apps: Firefox, Chrome, Bitwarden, Discord</a></li>
+      <li><a href="#s09">Desktop apps: browsers, notes, work, and media</a></li>
       <li><a href="#s10">ArtCraft office defaults</a></li>
       <li><a href="#s11">Developer base: Git, GitHub CLI, Git LFS</a></li>
       <li><a href="#s12">Git and GitHub identity, keys, signing</a></li>
@@ -256,6 +256,7 @@ tr:last-child td { border-bottom: none; }
       <tr><td>Remote</td><td>Tailscale, OpenSSH restricted to the tailnet, GNOME Remote Desktop, Cockpit. No public ports.</td></tr>
       <tr><td>AI and dev</td><td>Claude Code from Anthropic's apt repo, VS Code, Node 22 with Corepack and pnpm, uv, build-essential, cmake, ninja, Git with SSH signing, GitHub CLI.</td></tr>
       <tr><td>Office</td><td>ArtCraft Flatpak defaults for PDF and Office files, LibreOffice fallback, one-block revert.</td></tr>
+      <tr><td>Personal</td><td>Obsidian from the official deb, Syncthing over Tailscale, Telegram from Flathub, VLC from apt, Discord, Bitwarden.</td></tr>
       <tr><td>Security</td><td>UFW tailnet-only, unattended-upgrades, AppArmor, telemetry removed.</td></tr>
       <tr><td>Server</td><td>No automatic suspend, persistent journal, weekly fstrim, optional restic backups.</td></tr>
       <tr><td>Not included</td><td>Local models, Ollama, Open WebUI, ComfyUI, Samba, PPAs, public SSH or RDP, themes.</td></tr>
@@ -276,6 +277,7 @@ tr:last-child td { border-bottom: none; }
       <tr><td>LUKS and remote reboots conflict</td><td>Unlock at the keyboard, or revisit TPM FDE if you need unattended reboots.</td></tr>
       <tr><td>Python is managed by uv, Node by Corepack</td><td>Project-local toolchains. No global npm or pip installs.</td></tr>
       <tr><td>ArtCraft office is still alpha</td><td>Keep LibreOffice and the revert block. Do not trust it with the only copy.</td></tr>
+      <tr><td>Notes are local-first</td><td>Obsidian plus Syncthing keep the vault on your machines, not in a SaaS.</td></tr>
     </tbody>
   </table>
   <div class="note"><strong>Keep it current:</strong> re-check the Ubuntu point release, the vendor key fingerprints, and ArtCraft maturity before treating this page as current in a later year. The research notes list every source.</div>
@@ -293,7 +295,7 @@ tr:last-child td { border-bottom: none; }
   <div class="note"><strong>One block at a time.</strong> Do not paste several blocks at once. Every block is independent and safe to re-run. If a block fails, read the last error lines, fix the cause, and paste that block again.</div>
   <div class="note"><strong>This is a post-install guide.</strong> It does not repartition, change encryption, flash firmware, or reboot for you. It assumes a Classic Ubuntu install with a LUKS passphrase. If the preflight finds a <code>pc-kernel</code> snap, the install is TPM-backed FDE and snapd must stay. Stop before the snap removal block.</div>
   <div class="note"><strong>A LUKS passphrase means remote reboots need a human.</strong> After a reboot or power loss, the machine stops at the LUKS prompt. Tailscale, SSH, RDP, and Cockpit are unavailable until someone types the passphrase at the keyboard. Keep the machine on a UPS, avoid automatic reboots, or revisit TPM FDE if you need unattended reboots. This guide does not add a remote-unlock mechanism.</div>
-  <p class="section-intro">What you end up with: stock Ubuntu 26.04.1 GNOME on Wayland, no app snaps and no snapd, Mozilla Firefox and optional Thunderbird debs, Chrome, Bitwarden, Discord, the Ubuntu-recommended NVIDIA driver, Docker with the NVIDIA Container Toolkit, Tailscale-only SSH and RDP, Cockpit, ArtCraft office defaults, VS Code, Claude Code from Anthropic's apt repo, Git with SSH signing, and optional restic backups. The wallpaper and the stock Yaru theme stay as shipped.</p>
+  <p class="section-intro">What you end up with: stock Ubuntu 26.04.1 GNOME on Wayland, no app snaps and no snapd, Mozilla Firefox and optional Thunderbird debs, Chrome, Obsidian, Syncthing, Telegram, VLC, Bitwarden, Discord, the Ubuntu-recommended NVIDIA driver, Docker with the NVIDIA Container Toolkit, Tailscale-only SSH and RDP, Cockpit, ArtCraft office defaults, VS Code, Claude Code from Anthropic's apt repo, Git with SSH signing, and optional restic backups. The wallpaper and the stock Yaru theme stay as shipped.</p>
 </section>
 
 <section id="s02">
@@ -590,8 +592,9 @@ sudo systemctl enable --now cockpit.socket</code></pre>
 </section>
 
 <section id="s09">
-  <h2><span class="sec-num">09</span>Desktop apps: Firefox, Chrome, Bitwarden, Discord</h2>
-  <p class="section-intro">Firefox and optional Thunderbird come from Mozilla's official apt repository. Chrome comes from Google's apt repository. Bitwarden comes from Flathub. Discord comes from its official deb. No snap versions.</p>
+  <h2><span class="sec-num">09</span>Desktop apps: browsers, notes, work, and media</h2>
+  <p class="section-intro">Firefox and optional Thunderbird come from Mozilla's official apt repository. Chrome comes from Google's apt repository. Bitwarden and Telegram come from Flathub. Obsidian comes from its official deb. VLC and Syncthing come from apt. Discord comes from its official deb. No snap versions.</p>
+  <div class="note"><strong>Install only what you use weekly.</strong> Every GUI app adds disk and update surface. Obsidian is about 108 MB to download and 347 MB installed. The guide does not install Slack, Zoom, Signal, OBS, Kdenlive, or Steam unless you add them yourself.</div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">Mozilla signing key</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
@@ -666,9 +669,43 @@ sudo apt install -y /tmp/discord.deb</code></pre>
   </div>
   <div class="note"><strong>Discord's deb is a bootstrapper.</strong> It installs into your home directory and updates itself. It is not managed by apt after the first install.</div>
   <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Obsidian official deb</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>OBSIDIAN_JSON=$(curl -fsSL https://api.github.com/repos/obsidianmd/obsidian-releases/releases/latest)
+OBSIDIAN_DEB=$(printf &#x27;%s&#x27; &quot;$OBSIDIAN_JSON&quot; | jq -r &#x27;.assets[] | select(.name | endswith(&quot;_amd64.deb&quot;)) | .browser_download_url&#x27; | head -n 1)
+OBSIDIAN_SHA=$(printf &#x27;%s&#x27; &quot;$OBSIDIAN_JSON&quot; | jq -r &#x27;.assets[] | select(.name | endswith(&quot;_amd64.deb&quot;)) | .digest&#x27; | head -n 1 | sed &#x27;s/^sha256://&#x27;)
+curl -fL &quot;$OBSIDIAN_DEB&quot; -o /tmp/obsidian.deb
+echo &quot;$OBSIDIAN_SHA  /tmp/obsidian.deb&quot; | sha256sum -c -
+sudo apt install -y /tmp/obsidian.deb</code></pre>
+  </div>
+  <div class="note"><strong>This is Obsidian's official vendor deb.</strong> It installs <code>/opt/Obsidian</code>, <code>/usr/bin/obsidian</code>, <code>obsidian-cli</code>, and the desktop ID <code>md.obsidian.Obsidian.desktop</code>. The block reads the latest release, downloads it, and verifies the SHA256 digest published by GitHub before apt installs it. There is no Obsidian apt repository, so re-run this block to update.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Syncthing for the Obsidian vault</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo apt install -y syncthing
+sudo systemctl enable --now syncthing@$USER.service</code></pre>
+  </div>
+  <div class="note"><strong>Syncthing runs as your user at boot.</strong> Open <code>http://127.0.0.1:8384</code> on the room PC, set a GUI username and password, add the Obsidian vault folder, and add the MacBook device. The service is not exposed to the LAN. The next block exposes only the GUI on the tailnet.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Syncthing GUI over Tailscale</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo tailscale serve --bg http://127.0.0.1:8384
+sudo tailscale serve status</code></pre>
+  </div>
+  <div class="note"><strong>The GUI is now tailnet-only.</strong> Open the printed HTTPS URL from the MacBook. On the MacBook, install Syncthing, add the room PC device ID, and accept the shared vault. Use the Tailscale IP as the device address if local discovery does not find it. Do not edit the same note on both machines at once; Syncthing creates conflict files.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Telegram</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>flatpak install --user -y --noninteractive flathub org.telegram.desktop</code></pre>
+  </div>
+  <div class="note"><strong>Telegram is the official Flatpak.</strong> Desktop ID <code>org.telegram.desktop.desktop</code>. It updates with <code>flatpak update</code>.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">VLC</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo apt install -y vlc</code></pre>
+  </div>
+  <div class="note"><strong>VLC comes from the Ubuntu archive.</strong> Desktop ID <code>vlc.desktop</code>. It updates with apt.</div>
+  <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">verify desktop apps</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>command -v firefox google-chrome discord
-flatpak list --app | grep -i bitwarden</code></pre>
+    <pre><code>for c in firefox google-chrome discord obsidian syncthing vlc; do
+  command -v &quot;$c&quot; || echo &quot;MISSING $c&quot;
+done
+flatpak list --app | grep -iE &#x27;bitwarden|telegram&#x27; || true</code></pre>
   </div>
 </section>
 
@@ -871,7 +908,7 @@ gsettings set org.gnome.Ptyxis font-name &#x27;JetBrains Mono 11&#x27;</code></p
   <div class="note"><strong>If the Ptyxis keys fail, open Ptyxis once and rerun the last two lines.</strong> Ptyxis creates its profile on first launch. The wallpaper is not touched.</div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">dock favorites</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>gsettings set org.gnome.shell favorite-apps &quot;[&#x27;firefox.desktop&#x27;, &#x27;google-chrome.desktop&#x27;, &#x27;org.gnome.Ptyxis.desktop&#x27;, &#x27;org.gnome.Nautilus.desktop&#x27;, &#x27;code.desktop&#x27;, &#x27;ai.storyteller.pdfcraft.desktop&#x27;, &#x27;com.bitwarden.desktop.desktop&#x27;, &#x27;discord.desktop&#x27;]&quot;</code></pre>
+    <pre><code>gsettings set org.gnome.shell favorite-apps &quot;[&#x27;firefox.desktop&#x27;, &#x27;google-chrome.desktop&#x27;, &#x27;md.obsidian.Obsidian.desktop&#x27;, &#x27;org.gnome.Ptyxis.desktop&#x27;, &#x27;org.gnome.Nautilus.desktop&#x27;, &#x27;code.desktop&#x27;, &#x27;ai.storyteller.pdfcraft.desktop&#x27;, &#x27;com.bitwarden.desktop.desktop&#x27;, &#x27;org.telegram.desktop.desktop&#x27;, &#x27;discord.desktop&#x27;, &#x27;vlc.desktop&#x27;]&quot;</code></pre>
   </div>
   <div class="note"><strong>If an app is not installed, its dock item is blank.</strong> Remove that desktop ID from the list or install the app. The IDs are the desktop files, not the package names.</div>
   <div class="cmd">
@@ -968,6 +1005,8 @@ echo &quot;Tailscale: $(tailscale ip -4 2&gt;/dev/null || echo not connected)&qu
 echo &quot;Cockpit: $(systemctl is-active cockpit.socket)&quot;
 echo &quot;Claude: $(claude --version 2&gt;/dev/null || echo not installed)&quot;
 echo &quot;Code: $(code --version 2&gt;/dev/null | head -1 || echo not installed)&quot;
+echo &quot;Obsidian: $(command -v obsidian || echo not installed)&quot;
+echo &quot;Syncthing: $(systemctl is-active syncthing@$USER.service)&quot;
 echo &quot;Firefox: $(apt-cache policy firefox | awk &#x27;/Candidate:/ {print $2}&#x27;)&quot;
 echo &quot;PDF default: $(xdg-mime query default application/pdf)&quot;
 echo &quot;Git signing: $(git config --global commit.gpgsign)&quot;
@@ -988,7 +1027,8 @@ uv self update 2&gt;/dev/null || true
 sudo fwupdmgr refresh --force 2&gt;/dev/null || true
 sudo fwupdmgr get-updates 2&gt;/dev/null || true</code></pre>
   </div>
-  <div class="note"><strong>Docker images and AI models are not updated by this block.</strong> The separate AI repo owns the model and container stack. Flatpak updates cover ArtCraft and Bitwarden. <code>uv self update</code> updates the Python tool.</div>
+  <div class="note"><strong>Docker images and AI models are not updated by this block.</strong> The separate AI repo owns the model and container stack. Flatpak updates cover ArtCraft, Bitwarden, and Telegram. <code>uv self update</code> updates the Python tool.</div>
+  <div class="note"><strong>Obsidian is not in an apt repository.</strong> Re-run the Obsidian block to update it. VLC and Syncthing update with apt. Telegram updates with <code>flatpak update</code>.</div>
   <table class="checklist">
     <thead><tr><th>Check</th><th>Pass condition</th></tr></thead>
     <tbody>
@@ -996,7 +1036,8 @@ sudo fwupdmgr get-updates 2&gt;/dev/null || true</code></pre>
       <tr><td>RDP from the MacBook</td><td>The Windows App connects to the Tailscale hostname and shows the GNOME desktop.</td></tr>
       <tr><td>Cockpit</td><td><code>https://&lt;tailscale-ip&gt;:9090</code> opens and logs in with the Linux user.</td></tr>
       <tr><td>GPU and Docker</td><td>The smoke test prints the GTX 1660 Super inside the container.</td></tr>
-      <tr><td>Desktop apps</td><td>Firefox, Chrome, Bitwarden, and Discord open. ArtCraft opens a PDF and a DOCX.</td></tr>
+      <tr><td>Desktop apps</td><td>Firefox, Chrome, Bitwarden, Discord, Obsidian, Telegram, and VLC open. ArtCraft opens a PDF and a DOCX.</td></tr>
+      <tr><td>Obsidian and Syncthing</td><td>Obsidian opens the vault and the MacBook sees the folder in Syncthing.</td></tr>
       <tr><td>Claude Code</td><td><code>claude --version</code> prints a version and <code>claude doctor</code> reports no errors.</td></tr>
       <tr><td>GitHub</td><td><code>ssh -T git@github.com</code> authenticates and a signed test commit shows Verified on GitHub.</td></tr>
       <tr><td>Recovery</td><td>The LUKS recovery key, a LUKS header backup, the RDP password, and Tailscale account recovery are stored offline.</td></tr>

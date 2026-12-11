@@ -39,6 +39,7 @@ Lit pastes each block into the target machine by hand. There is no installer to 
 - NVIDIA: install the Ubuntu-recommended driver and the NVIDIA Container Toolkit because the target has a GTX 1660 Super and Lit chose the GPU stack. Never install a hardcoded driver version.
 - ArtCraft office apps are Flatpak OCI only. The native ArtCraft `.deb` is a different product (AI image and video) and must not be substituted. Mark the office apps as early alpha and keep the LibreOffice fallback.
 - No local AI models or inference stack in this guide. The separate AI repo owns Ollama, Open WebUI, ComfyUI, and models. The Ubuntu guide stops at the GPU container foundation.
+- Personal apps are optional and limited to what Lit uses: Obsidian from the official vendor deb, Syncthing from apt with a tailnet-only GUI, Telegram from Flathub, and VLC from apt. VS Code and Bitwarden are already in the core sections. Do not add Slack, Zoom, Signal, OBS, Kdenlive, or Steam unless Lit asks.
 - Keep the NVIDIA, Docker, Tailscale, and Claude Code apt source files in deb822 format with `/etc/apt/keyrings`. The one exception is NVIDIA's flat repository, which uses its documented `.list` with an explicit `amd64` path.
 
 ## Rules for commands

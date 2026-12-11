@@ -34,6 +34,15 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 | Ptyxis | Desktop file `org.gnome.Ptyxis.desktop`. Font keys are `org.gnome.Ptyxis use-system-font` and `org.gnome.Ptyxis font-name`. Open Ptyxis once if the keys are missing. |
 | Papers | Desktop file `org.gnome.Papers.desktop`. Used in the ArtCraft revert block. |
 
+## Personal apps and notes
+
+- Obsidian official vendor deb: GitHub repo `obsidianmd/obsidian-releases`, latest checked `v1.15.1`, asset `obsidian_1.15.1_amd64.deb`, 107,976,848 bytes. Package `obsidian`, installed size about 347 MB, desktop ID `md.obsidian.Obsidian.desktop`, binaries under `/opt/Obsidian`, `/usr/bin/obsidian`, and `/opt/Obsidian/obsidian-cli`. The deb postinst installs an AppArmor profile on Ubuntu 24+. There is no Obsidian apt repository. The guide resolves the latest release with the GitHub API and verifies the published SHA256 digest before `apt install`. Re-run the block to update.
+- Syncthing: Ubuntu package `syncthing` 1.29.5~ds1-3. System unit `/usr/lib/systemd/system/syncthing@.service` and user unit `/usr/lib/systemd/user/syncthing.service`. The guide enables `syncthing@$USER.service` and exposes the GUI on `127.0.0.1:8384` with `sudo tailscale serve --bg http://127.0.0.1:8384`. The GUI is tailnet-only. The MacBook needs Syncthing and the room PC device ID. Conflict files are possible.
+- Telegram: Flathub `org.telegram.desktop`, desktop ID `org.telegram.desktop.desktop`.
+- VLC: apt `vlc`, desktop ID `vlc.desktop`.
+- VS Code and Bitwarden were already in the guide. VS Code is in the dev section, Bitwarden is in the desktop apps section.
+- The user did not select Slack, Zoom, Signal, OBS Studio, Kdenlive, or Steam. They remain out of scope.
+
 ## Remote access and server services
 
 - Tailscale is the chosen private network. It is simpler than Twingate for one personal server: free personal plan, official apt repo, MagicDNS, and ACLs. The vendor repo is `https://pkgs.tailscale.com/stable/ubuntu`, suite `resolute`, component `main`, key `https://pkgs.tailscale.com/stable/ubuntu/resolute.noarmor.gpg`. The vendor list points at `/usr/share/keyrings/tailscale-archive-keyring.gpg`; the guide uses `/etc/apt/keyrings/tailscale-archive-keyring.gpg` and the same `Signed-By` path.
@@ -59,14 +68,14 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 
 ## Build decisions
 
-- The user chose: Classic LUKS install, ArtCraft for every office format, base plus Docker plus GPU, personal room PC and home server, Tailscale for remote access, Cockpit, Chrome, Bitwarden, Discord, no local AI in this guide.
+- The user chose: Classic LUKS install, ArtCraft for every office format, base plus Docker plus GPU, personal room PC and home server, Tailscale for remote access, Cockpit, Chrome, Bitwarden, Discord, Obsidian, Syncthing, Telegram, VLC, no local AI in this guide.
 - Samba was not selected. Restic is optional. The guide keeps the stock Yaru theme and wallpaper.
-- The guide is 18 sections and 77 command blocks. It opens with a stack-at-a-glance table and a 2026 shifts table.
+- The guide is 18 sections and 82 command blocks. It opens with a stack-at-a-glance table and a 2026 shifts table.
 - Base tools include `cmake`, `ninja-build`, and `pkg-config` for native AI builds.
 
 ## Verification performed 2026-12-12
 
-- Every command block in the HTML was parsed and compared exactly against the source command strings. 77 of 77 matched. All 77 also pass `bash -n` syntax checking.
+- Every command block in the HTML was parsed and compared exactly against the source command strings. 82 of 82 matched. All 82 also pass `bash -n` syntax checking.
 - `grep -nE 'href="http|src="http|@import|url\(http' ubuntu-setup.html` returned nothing.
 - No em dashes, no emojis.
 - Playwright opened the page over a local HTTP server because the Playwright MCP blocks `file://`. The page made one network request, the HTML itself. The Geist fonts loaded from the inline base64. The Copy button changed to "Copied". There were no console errors.
@@ -80,6 +89,8 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 - The snapd purge is not executed yet. The preflight must confirm `snap list pc-kernel` is empty first.
 - A LUKS passphrase and remote reboots conflict. After a power loss or reboot, the machine needs a human at the keyboard before Tailscale or SSH returns.
 - Docker published ports bypass UFW. The AI repo must bind to localhost or use Tailscale Serve.
+- Obsidian is a vendor deb with no apt repo. Re-run the block to update. It is about 108 MB download and 347 MB installed.
+- Syncthing can create conflict files if the same note is edited on both machines. Do not edit concurrently.
 - ArtCraft office is alpha. Formatting or save failures are possible. Keep LibreOffice and backups.
 - `grdctl --system` is not documented in the resolute man page. Use the Remote Desktop settings GUI for login-screen access.
 - Docker and Tailscale `resolute` packages were verified from repository metadata, not from an installed system.
@@ -104,6 +115,11 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 - [Tailscale package list](https://pkgs.tailscale.com/stable/ubuntu/resolute.tailscale-keyring.list)
 - [ArtCraft Linux channels](https://getartcraft.com/linux)
 - [Bitwarden on Flathub](https://flathub.org/apps/com.bitwarden.desktop)
+- [Obsidian releases](https://github.com/obsidianmd/obsidian-releases/releases)
+- [Syncthing package](https://packages.ubuntu.com/resolute/syncthing)
+- [Telegram on Flathub](https://flathub.org/apps/org.telegram.desktop)
+- [VLC package](https://packages.ubuntu.com/resolute/vlc)
+- [Tailscale Serve](https://tailscale.com/kb/1242/tailscale-serve)
 - [grdctl man page](https://manpages.ubuntu.com/manpages/resolute/en/man1/grdctl.1.html)
 - [Node.js package](https://packages.ubuntu.com/resolute/nodejs)
 - [GitHub CLI package](https://packages.ubuntu.com/resolute/gh)
