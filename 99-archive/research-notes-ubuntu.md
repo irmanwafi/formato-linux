@@ -1,0 +1,101 @@
+# Research notes: Ubuntu 26.04.1 LTS room PC and home server
+
+Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this before editing any command block in `ubuntu-setup.html`.
+
+## Platform
+
+- Ubuntu 26.04 LTS "Resolute Raccoon", released 2026-04-23, supported to April 2031. Point release 26.04.1. GNOME 50. Wayland-only: no X11 session in GDM or GNOME Shell. XWayland keeps old apps working.
+- Default terminal is Ptyxis. Default document viewer is Papers, image viewer Loupe, system monitor Resources. Kernel 7.0. The 26.04 family also moves Rust-based sudo and coreutils into the base. Day-to-day commands work, but scripts that parse exact human output should be tested.
+- `snapd` is 2.76+ubuntu26.04.3 on amd64. It is a Recommends, not a Depends, of `ubuntu-desktop` and `ubuntu-desktop-minimal`. On a Classic install it can be removed. On TPM-backed FDE the install is Hybrid Classic and snapd is mandatory.
+- TPM FDE detection: the system boots a `pc-kernel` snap. `snap list pc-kernel` returns it. Snapcraft says snapd "should not be removed" on Hybrid Classic. Do not purge on that path.
+- This guide targets a Classic install with a LUKS passphrase. The user confirmed that install choice and that Ubuntu is already running on the GTX 1660 Super room PC.
+
+## Apt source conventions
+
+- Ubuntu 26.04 uses apt 3.x. Vendor repos use deb822 `.sources` files with `Signed-By` pointing at `/etc/apt/keyrings`. No `apt-key`, no PPAs.
+- The NVIDIA Container Toolkit repository is a flat repository. Its vendor list uses a `$(ARCH)` placeholder. The guide writes the explicit `amd64` path and a `.list` with `signed-by`. This is the one non-deb822 source.
+
+## Desktop applications
+
+| Item | Verified fact |
+| --- | --- |
+| Firefox | Mozilla apt suite `mozilla`, component `main`, package `firefox`. Ubuntu's `firefox` package is a snap stub. Key fingerprint `35BA A0B3 3E9E B396 F59C A838 C0BA 5CE6 DC63 15A3`. Resolute uses deb822. Pin origin `packages.mozilla.org` at 1000, and pin Ubuntu's `firefox` and `thunderbird` at -1. |
+| Thunderbird | Mozilla apt suite `thunderbird-deb`, component `main`, package `thunderbird` version `1:160.0~build1`. Same key and pins. Optional in the guide. |
+| Chrome | Google apt suite `stable`, component `main`, package `google-chrome-stable`, key `https://dl.google.com/linux/linux_signing_key.pub`. |
+| Bitwarden | Flathub app `com.bitwarden.desktop`. The desktop file for the dock is `com.bitwarden.desktop.desktop`. |
+| Discord | Vendor deb bootstrapper at `https://discord.com/api/download?platform=linux&format=deb`. It installs into the home directory and self-updates, so apt does not manage later updates. |
+| ArtCraft office | Flatpak OCI remote `https://getartcraft.com/artcraft-oci.flatpakrepo`. App IDs: `ai.storyteller.pdfcraft`, `ai.storyteller.wordcraft`, `ai.storyteller.deckcraft`, `ai.storyteller.gridcraft`. Maturity on 2026-12-09: PdfCraft early alpha, WordCraft, DeckCraft, and GridCraft in development. Keep LibreOffice and the revert block. |
+| ArtCraft native deb | The `artcraft-0.41.1-linux-x86_64.deb` on GitHub is package `art-craft`, described as "AI image and video creation", depends on `libwebkit2gtk-4.1-0` and `libgtk-3-0`, and installs `ArtCraft.desktop` and `/usr/bin/artcraft`. It is not the office suite. Do not substitute it. |
+| VS Code | Microsoft apt suite `stable`, component `main`, package `code`, key `https://packages.microsoft.com/keys/microsoft.asc`. Extension `anthropic.claude-code`. |
+| Claude Code | Anthropic apt repo `https://downloads.claude.ai/claude-code/apt/stable`, suite `stable`, component `main`, package `claude-code`. Key fingerprint `31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE`. Apt installs do not auto-update; use `apt upgrade`. No Node requirement. |
+| Node | Ubuntu 26.04 ships `nodejs` 22.22.1+dfsg. `npm` is a separate package. Do not use `sudo npm install -g`. |
+| GitHub CLI | Ubuntu universe package `gh` 2.46.0-4. `gh ssh-key add` supports `--type authentication` and `--type signing`. |
+| uv | Not packaged in Ubuntu 26.04. Official installer `https://astral.sh/uv/install.sh` returns HTTP 200. It installs `uv` and `uvx` into `~/.local/bin`. |
+| Ptyxis | Desktop file `org.gnome.Ptyxis.desktop`. Font keys are `org.gnome.Ptyxis use-system-font` and `org.gnome.Ptyxis font-name`. Open Ptyxis once if the keys are missing. |
+| Papers | Desktop file `org.gnome.Papers.desktop`. Used in the ArtCraft revert block. |
+
+## Remote access and server services
+
+- Tailscale is the chosen private network. It is simpler than Twingate for one personal server: free personal plan, official apt repo, MagicDNS, and ACLs. The vendor repo is `https://pkgs.tailscale.com/stable/ubuntu`, suite `resolute`, component `main`, key `https://pkgs.tailscale.com/stable/ubuntu/resolute.noarmor.gpg`. The vendor list points at `/usr/share/keyrings/tailscale-archive-keyring.gpg`; the guide uses `/etc/apt/keyrings/tailscale-archive-keyring.gpg` and the same `Signed-By` path.
+- OpenSSH is a deliberate exception to the repo's no-SSH rule because the target is a home server and the user chose remote access. It is restricted to `tailscale0` by UFW, key-only, no root login, no password login. Nothing is port-forwarded.
+- GNOME Remote Desktop is installed from apt. The man page documents `grdctl rdp enable`, `grdctl rdp set-credentials USERNAME PASSWORD`, and `grdctl status`. It does not document `--system` or login-screen access. Use Settings > System > Remote Desktop for Remote Login at the GDM screen. The guide states this.
+- Cockpit packages: `cockpit`, `cockpit-storaged`, `cockpit-networkmanager`, `cockpit-packagekit`. Enable `cockpit.socket`. Access is `https://<tailscale-ip>:9090`; the certificate is self-signed. UFW allows only `tailscale0`.
+- `gnome-remote-desktop`, `cockpit-*`, `openssh-server`, `restic`, `nvtop`, `smartmontools`, `nvme-cli`, `btop`, `flatpak`, and `xdg-desktop-portal-gnome` all return HTTP 200 on the resolute package index.
+- Always-on settings: `gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type 'nothing'` and mask `sleep.target`, `suspend.target`, `hibernate.target`, `hybrid-sleep.target`. This is deliberate for a home server.
+- Telemetry removed: `ubuntu-report`, `ubuntu-insights`, `whoopsie`. `apport` stays for local diagnostics.
+- Backups: restic is optional and needs an external disk. Timeshift is system rollback, not a data backup.
+
+## GPU and containers
+
+- Target GPU: NVIDIA GTX 1660 Super, 6GB VRAM, Turing. The guide installs the Ubuntu-recommended driver with `sudo ubuntu-drivers install`. Do not hardcode a driver version. Secure Boot may require MOK enrollment and a reboot; the guide never forces the reboot.
+- Docker apt repo: `https://download.docker.com/linux/ubuntu`, suite `resolute`, component `stable`, architectures `amd64`, key `https://download.docker.com/linux/ubuntu/gpg`. The `resolute` Release was published 2026-12-11. Packages: `docker-ce`, `docker-ce-cli`, `containerd.io`, `docker-buildx-plugin`, `docker-compose-plugin`.
+- NVIDIA Container Toolkit: key `https://nvidia.github.io/libnvidia-container/gpgkey`, flat repo `https://nvidia.github.io/libnvidia-container/stable/deb/amd64/`, package `nvidia-container-toolkit`. Configure with `sudo nvidia-ctk runtime configure --runtime=docker` and restart Docker. GPU smoke test is `sudo docker run --rm --gpus all ubuntu nvidia-smi`.
+- No Ollama, Open WebUI, ComfyUI, or models in this guide. The separate AI repo owns that stack. The 6GB card is for light models at most; heavy ComfyUI and SDXL stay on the remote RTX server.
+
+## Build decisions
+
+- The user chose: Classic LUKS install, ArtCraft for every office format, base plus Docker plus GPU, personal room PC and home server, Tailscale for remote access, Cockpit, Chrome, Bitwarden, Discord, no local AI in this guide.
+- Samba was not selected. Restic is optional. The guide keeps the stock Yaru theme and wallpaper.
+- The guide is 17 sections and 75 command blocks.
+
+## Verification performed 2026-12-12
+
+- Every command block in the HTML was parsed and compared exactly against the source command strings. 75 of 75 matched. All 75 also pass `bash -n` syntax checking.
+- `grep -nE 'href="http|src="http|@import|url\(http' ubuntu-setup.html` returned nothing.
+- No em dashes, no emojis.
+- Playwright opened the page over a local HTTP server because the Playwright MCP blocks `file://`. The page made one network request, the HTML itself. The Geist fonts loaded from the inline base64. The Copy button changed to "Copied". There were no console errors.
+- Light, dark, and 360px layouts were captured. Page-level horizontal overflow was false at 360px. Individual command blocks scroll horizontally inside their own boxes, which preserves copyable lines.
+- Print emulation hid the Copy buttons and the header, and switched to a white background.
+- The commands have not been run end to end on the GTX 1660 Super machine yet. Section 17 is the acceptance test.
+
+## Open risks
+
+- The NVIDIA driver is not installed yet. Secure Boot MOK enrollment and a reboot may be required.
+- The snapd purge is not executed yet. The preflight must confirm `snap list pc-kernel` is empty first.
+- ArtCraft office is alpha. Formatting or save failures are possible. Keep LibreOffice and backups.
+- `grdctl --system` is not documented in the resolute man page. Use the Remote Desktop settings GUI for login-screen access.
+- Docker and Tailscale `resolute` packages were verified from repository metadata, not from an installed system.
+- 6GB VRAM limits local models. This guide only prepares the GPU and Docker foundation.
+
+## Sources
+
+- [Ubuntu 26.04 release notes](https://documentation.ubuntu.com/release-notes/26.04/)
+- [Ubuntu 26.04.1 desktop announcement](https://ubuntu.com/blog/upgrade-your-desktop-ubuntu-26-04-lts)
+- [ubuntu-desktop package](https://packages.ubuntu.com/resolute/ubuntu-desktop)
+- [ubuntu-desktop-minimal package](https://packages.ubuntu.com/resolute/ubuntu-desktop-minimal)
+- [Snapcraft decommissioning and Hybrid Classic](https://snapcraft.io/docs/explanation/security/decommissioning/)
+- [Mozilla Firefox Linux install](https://support.mozilla.org/en-US/kb/install-firefox-linux)
+- [Mozilla apt package index](https://packages.mozilla.org/apt/dists/mozilla/main/binary-amd64/Packages)
+- [Mozilla Thunderbird apt package index](https://packages.mozilla.org/apt/dists/thunderbird-deb/main/binary-amd64/Packages)
+- [Claude Code setup](https://code.claude.com/docs/en/setup)
+- [Claude Code VS Code extension](https://code.claude.com/docs/en/vs-code)
+- [Claude Code apt package index](https://downloads.claude.ai/claude-code/apt/stable/dists/stable/main/binary-amd64/Packages)
+- [Docker Ubuntu install](https://docs.docker.com/engine/install/ubuntu/)
+- [Docker resolute Release](https://download.docker.com/linux/ubuntu/dists/resolute/Release)
+- [NVIDIA Container Toolkit install guide](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+- [Tailscale package list](https://pkgs.tailscale.com/stable/ubuntu/resolute.tailscale-keyring.list)
+- [ArtCraft Linux channels](https://getartcraft.com/linux)
+- [Bitwarden on Flathub](https://flathub.org/apps/com.bitwarden.desktop)
+- [grdctl man page](https://manpages.ubuntu.com/manpages/resolute/en/man1/grdctl.1.html)
+- [Node.js package](https://packages.ubuntu.com/resolute/nodejs)
+- [GitHub CLI package](https://packages.ubuntu.com/resolute/gh)

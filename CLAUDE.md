@@ -2,16 +2,23 @@
 
 ## Mission
 
-`xubuntu-setup.html` at the repo root is the product: a self-contained, offline, copy-paste setup guide for a fresh Xubuntu 26.04 LTS desktop. Lit pastes each block into the target machine by hand. There is no installer to run. The old CLI installer and tooling were removed (recoverable from git history, commits before `538344d`); do not rebuild them unless Lit asks.
+Two guides at the repo root are the products:
+
+- `xubuntu-setup.html`: a self-contained, offline, copy-paste setup guide for a fresh Xubuntu 26.04 LTS desktop.
+- `ubuntu-setup.html`: a self-contained, offline, copy-paste setup guide for an Ubuntu 26.04.1 LTS room PC and home server with a GTX 1660 Super.
+
+Lit pastes each block into the target machine by hand. There is no installer to run. The old CLI installer and tooling were removed (recoverable from git history, commits before `538344d`); do not rebuild them unless Lit asks.
 
 ## Repository shape
 
-- `xubuntu-setup.html`: the guide. The only artifact that matters day to day.
-- The guide must not change the desktop wallpaper: the stock Xubuntu wallpaper stays as shipped.
-- Pendrive delivery: the page is opened from a pendrive on a machine with nothing on it. `xubuntu-setup.html` must never depend on this repo being on the target machine (no block reads from `~/formato-linux`).
-- `99-archive/research-notes.md`: the verified facts (package names, vendor URLs, xfconf and gsettings properties, WhiteSur pins). Read it before editing any command block.
-- `99-archive/docs/theme/fonts/`: the Geist woff2 files the font base64 comes from. Keep them.
-- `README.md`: one page. Explains how to open and follow the guide.
+- `xubuntu-setup.html`: the Xubuntu guide. It must not change the desktop wallpaper: the stock Xubuntu wallpaper stays as shipped.
+- `ubuntu-setup.html`: the Ubuntu room PC and home server guide. It must not change the desktop wallpaper or the stock Yaru theme.
+- Both guides are opened from a pendrive on a machine with nothing on it. Neither page may depend on this repo being on the target machine (no block reads from `~/formato-linux` or any repo path).
+- `99-archive/research-notes.md`: the verified Xubuntu facts (package names, vendor URLs, xfconf and gsettings properties, WhiteSur pins). Read it before editing an Xubuntu command block.
+- `99-archive/research-notes-ubuntu.md`: the verified Ubuntu facts (package names, vendor URLs, apt sources, Tailscale, Docker, NVIDIA, ArtCraft, remote access). Read it before editing an Ubuntu command block.
+- `99-archive/docs/theme/fonts/`: the Geist woff2 files both guides embed as base64. Keep them.
+- `README.md`: one page. Explains how to open and follow both guides.
+- The root stays two product HTMLs plus the repo docs. Anything else goes in `99-archive/` or is deleted.
 
 ## Rules for xubuntu-setup.html
 
@@ -22,6 +29,18 @@
 - One block per logical action. Long blocks are acceptable; never merge blocks that a user may want to run at different times.
 - Order matters: preflight before installs, theme after apps, security last.
 
+## Rules for ubuntu-setup.html
+
+- Self-contained: inline CSS and JS, fonts embedded as base64 from `99-archive/docs/theme/fonts/`. Never add `href="http`, `src="http`, `@import`, or `url(http`. The font base64 blocks live in the `<style>` tag.
+- Stock Ubuntu 26.04.1 GNOME 50, Wayland, Yaru theme, and stock wallpaper. No macOS theme, no Plank, no custom icons or cursors, no wallpaper change.
+- APT-first. No Snap apps. The guide removes snapd only on a Classic install, after the preflight confirms `snap list pc-kernel` is empty. On TPM FDE or Hybrid Classic, snapd is part of the boot chain and must stay.
+- Replace the Ubuntu Firefox and Thunderbird snap stubs with the official Mozilla debs and pins. Use the official Claude Code apt repo, not the native installer.
+- Tailscale is the private network. OpenSSH is allowed only as the deliberate exception below, restricted to `tailscale0`, key-only, no root login, no password login. RDP and Cockpit are also tailnet-only. Never port-forward 22, 3389, or 9090.
+- NVIDIA: install the Ubuntu-recommended driver and the NVIDIA Container Toolkit because the target has a GTX 1660 Super and Lit chose the GPU stack. Never install a hardcoded driver version.
+- ArtCraft office apps are Flatpak OCI only. The native ArtCraft `.deb` is a different product (AI image and video) and must not be substituted. Mark the office apps as early alpha and keep the LibreOffice fallback.
+- No local AI models or inference stack in this guide. The separate AI repo owns Ollama, Open WebUI, ComfyUI, and models. The Ubuntu guide stops at the GPU container foundation.
+- Keep the NVIDIA, Docker, Tailscale, and Claude Code apt source files in deb822 format with `/etc/apt/keyrings`. The one exception is NVIDIA's flat repository, which uses its documented `.list` with an explicit `amd64` path.
+
 ## Rules for commands
 
 - Official channels only: vendor apt repos with deb822 `.sources` plus `/etc/apt/keyrings`, vendor `.deb`, Snap Store, Flatpak. No PPAs, no download aggregators, no `curl | bash`.
@@ -29,18 +48,20 @@
 - Never use `apt-key`. Use `Signed-By`.
 - Use `7zip`, not `p7zip-full` (removed in 26.04).
 - Theme installs pin exact upstream commits (see research notes). Fallback is Greybird and Papirus.
-- Never flash firmware, repartition, change encryption, force a reboot, or install an SSH server. Proprietary GPU drivers are reported (ubuntu-drivers devices), not installed.
+- Never flash firmware, repartition, change encryption, or force a reboot. Proprietary GPU drivers are reported in the Xubuntu guide. The Ubuntu guide installs the Ubuntu-recommended NVIDIA driver because Lit chose the GPU stack for the GTX 1660 Super.
+- Never install an SSH server in the Xubuntu guide. The Ubuntu guide installs OpenSSH as a deliberate exception for the home server, restricted to the Tailscale interface, key-only, no root login, no password login, no public port.
 - Anything optional and skippable gets `|| true` so a failure does not punish the next line.
 
-## Verification before committing changes to the guide
+## Verification before committing changes to a guide
 
-1. `grep -nE 'href="http|src="http|@import|url\(http' xubuntu-setup.html` must return nothing.
+1. `grep -nE 'href="http|src="http|@import|url\(http' xubuntu-setup.html ubuntu-setup.html` must return nothing.
 2. No em dashes in any tracked file.
-3. Open the page in a browser (Playwright on `file://`), click at least one Copy button, screenshot light, dark, and 360px wide. No horizontal overflow.
-4. Spot-check a few `<code>` blocks' rendered text against the intended commands (heredocs and `&format=deb` are the usual escape failures).
+3. Open the page in a browser, click at least one Copy button, screenshot light, dark, and 360px wide. No horizontal overflow. If Playwright blocks `file://`, serve the single file over a local HTTP server and state that in the report; also verify the static self-containment grep.
+4. Spot-check a few `<code>` blocks' rendered text against the intended commands (heredocs, `&&`, `2>&1`, and `&format=deb` are the usual escape failures). For the Ubuntu guide, run a parser comparison over every command block.
+5. For the Ubuntu guide, run the preflight on the target machine before the snap removal block. If `snap list pc-kernel` returns a kernel snap, do not purge snapd.
 
 ## Workflow
 
-- Commit and push after each verified change. Lit copies `xubuntu-setup.html` to a pendrive; remind about re-copying it when the guide changes.
-- When adding an app: add a section with the official channel, verify the URL with curl first, and record the facts in `99-archive/research-notes.md`.
-- Do not grow the root. Anything not needed to follow the guide does not belong in this repo; delete it (git history keeps it) or park it in `99-archive/`.
+- Commit and push after each verified change. Lit copies the relevant HTML to a pendrive; remind about re-copying it when the guide changes.
+- When adding an app: add a section with the official channel, verify the URL with curl first, and record the facts in the matching research notes file.
+- Do not grow the root. The root holds the two product HTMLs plus the repo docs. Anything not needed to follow a guide goes in `99-archive/` or is deleted (git history keeps it).

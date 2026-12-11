@@ -1,27 +1,37 @@
 # formato-linux
 
-Copy-paste setup for Xubuntu 26.04 LTS. One HTML file, every command block has a Copy button, no installer.
+Copy-paste setup for two Ubuntu-family machines. One HTML file per guide, every command block has a Copy button, no installer.
 
-## Start
+## Xubuntu 26.04 LTS
+
+`xubuntu-setup.html` is the original guide.
 
 1. Copy `xubuntu-setup.html` to a pendrive.
 2. Plug it into the fresh Xubuntu machine and double-click the file.
 3. Top to bottom: Copy a block, paste into the terminal with Ctrl+Shift+V, wait, take the next block.
 
-That is the whole method. The page works offline and does not touch your wallpaper.
+It installs updates, codecs, everyday apps, Chrome and Brave, VS Code, Discord, TradingView, Bitwarden, ArtCraft office defaults, Claude Code, the macOS-style theme and dock, JetBrainsMono Nerd Font, firewall, automatic security updates, SSD TRIM, and Timeshift. Section 18 updates everything later.
 
-## What it installs
+## Ubuntu 26.04.1 LTS room PC and home server
 
-Updates, codecs, and everyday apps (VLC, LibreOffice, Atril, Engrampa). Chrome and Brave, VS Code, Discord, TradingView, Bitwarden. The ArtCraft office apps (PdfCraft, WordCraft, DeckCraft, GridCraft) as the defaults for PDF, Word, PowerPoint, Excel, and CSV files. Claude Code. A macOS-style dark theme with a bottom dock. JetBrainsMono Nerd Font in the terminal. Firewall, automatic security updates, SSD TRIM, Timeshift.
+`ubuntu-setup.html` is the second guide, for an Ubuntu machine that is already installed. It assumes a Classic install with a LUKS passphrase.
 
-Section 18 is one block that updates everything, any day later.
+It removes snapd and app snaps on a Classic install, replaces Firefox and optional Thunderbird with Mozilla debs, and installs Chrome, Bitwarden, Discord, the Ubuntu-recommended NVIDIA driver, Docker with the NVIDIA Container Toolkit, Tailscale-only SSH and RDP, Cockpit, ArtCraft office defaults, VS Code, Claude Code from Anthropic's apt repo, Git with SSH signing, and optional restic backups. No macOS theme. The stock Yaru look and wallpaper stay.
+
+Read the preflight before the snap removal block. If `snap list pc-kernel` shows a kernel snap, the install is TPM-backed FDE and snapd must stay.
+
+The guide deliberately installs OpenSSH, restricted to the Tailscale interface. That is the one exception to the older no-SSH rule. Do not port-forward SSH, RDP, or Cockpit on the router.
+
+The local AI stack is not in this guide. It belongs in the separate AI repo. The Ubuntu guide stops at the GPU container foundation.
 
 ## If something fails
 
-Read the last error lines, fix the cause, paste the block again. Every block is safe to re-run. The stock look comes back under Settings, Appearance; the system rolls back with Timeshift.
+Read the last error lines, fix the cause, paste the block again. Every block is safe to re-run. The Xubuntu stock look comes back under Settings, Appearance; the Ubuntu stock look is already the default.
 
-The verified facts behind every command live in `99-archive/research-notes.md`.
+The verified facts behind every command live in `99-archive/research-notes.md` for Xubuntu and `99-archive/research-notes-ubuntu.md` for Ubuntu.
 
 ## Status
 
-Checked against vendor docs and the Ubuntu 26.04 archive. Not yet run end to end on the machine: section 16 (final check) is the acceptance test. The old CLI tooling was removed and survives only in git history.
+Xubuntu: checked against vendor docs and the Ubuntu 26.04 archive. Not yet run end to end on the machine: section 16 (final check) is the acceptance test.
+
+Ubuntu: checked against vendor docs and the Ubuntu 26.04 archive on 2026-12-12. The HTML structure, copy button, command-block escaping, light, dark, and 360px layouts passed. The commands are not yet run end to end on the GTX 1660 Super machine: section 17 (final check) is the acceptance test. The old CLI tooling was removed and survives only in git history.
