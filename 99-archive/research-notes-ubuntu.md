@@ -28,7 +28,7 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 | ArtCraft native deb | The `artcraft-0.41.1-linux-x86_64.deb` on GitHub is package `art-craft`, described as "AI image and video creation", depends on `libwebkit2gtk-4.1-0` and `libgtk-3-0`, and installs `ArtCraft.desktop` and `/usr/bin/artcraft`. It is not the office suite. Do not substitute it. |
 | VS Code | Microsoft apt suite `stable`, component `main`, package `code`, key `https://packages.microsoft.com/keys/microsoft.asc`. Extension `anthropic.claude-code`. |
 | Claude Code | Anthropic apt repo `https://downloads.claude.ai/claude-code/apt/stable`, suite `stable`, component `main`, package `claude-code`. Key fingerprint `31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE`. Apt installs do not auto-update; use `apt upgrade`. No Node requirement. |
-| Node | Ubuntu 26.04 ships `nodejs` 22.22.1+dfsg. `npm` is a separate package. Do not use `sudo npm install -g`. |
+| Node | Ubuntu 26.04 ships `nodejs` 22.22.1+dfsg. `npm` is a separate package. Do not use `sudo npm install -g`. `nodejs` depends on `node-corepack`; `sudo corepack enable` and `corepack prepare pnpm@latest --activate` provide pnpm. Projects should pin pnpm in `packageManager`. |
 | GitHub CLI | Ubuntu universe package `gh` 2.46.0-4. `gh ssh-key add` supports `--type authentication` and `--type signing`. |
 | uv | Not packaged in Ubuntu 26.04. Official installer `https://astral.sh/uv/install.sh` returns HTTP 200. It installs `uv` and `uvx` into `~/.local/bin`. |
 | Ptyxis | Desktop file `org.gnome.Ptyxis.desktop`. Font keys are `org.gnome.Ptyxis use-system-font` and `org.gnome.Ptyxis font-name`. Open Ptyxis once if the keys are missing. |
@@ -61,12 +61,12 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 
 - The user chose: Classic LUKS install, ArtCraft for every office format, base plus Docker plus GPU, personal room PC and home server, Tailscale for remote access, Cockpit, Chrome, Bitwarden, Discord, no local AI in this guide.
 - Samba was not selected. Restic is optional. The guide keeps the stock Yaru theme and wallpaper.
-- The guide is 18 sections and 76 command blocks. It opens with a stack-at-a-glance table.
+- The guide is 18 sections and 77 command blocks. It opens with a stack-at-a-glance table and a 2026 shifts table.
 - Base tools include `cmake`, `ninja-build`, and `pkg-config` for native AI builds.
 
 ## Verification performed 2026-12-12
 
-- Every command block in the HTML was parsed and compared exactly against the source command strings. 76 of 76 matched. All 76 also pass `bash -n` syntax checking.
+- Every command block in the HTML was parsed and compared exactly against the source command strings. 77 of 77 matched. All 77 also pass `bash -n` syntax checking.
 - `grep -nE 'href="http|src="http|@import|url\(http' ubuntu-setup.html` returned nothing.
 - No em dashes, no emojis.
 - Playwright opened the page over a local HTTP server because the Playwright MCP blocks `file://`. The page made one network request, the HTML itself. The Geist fonts loaded from the inline base64. The Copy button changed to "Copied". There were no console errors.

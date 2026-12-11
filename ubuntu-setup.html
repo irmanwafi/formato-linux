@@ -254,7 +254,7 @@ tr:last-child td { border-bottom: none; }
       <tr><td>Packages</td><td>APT-first, deb822 sources, signed vendor repos, no snapd on Classic. Mozilla Firefox and optional Thunderbird debs.</td></tr>
       <tr><td>GPU</td><td>Ubuntu-recommended NVIDIA driver, Docker CE, NVIDIA Container Toolkit. No CUDA toolkit on the host.</td></tr>
       <tr><td>Remote</td><td>Tailscale, OpenSSH restricted to the tailnet, GNOME Remote Desktop, Cockpit. No public ports.</td></tr>
-      <tr><td>AI and dev</td><td>Claude Code from Anthropic's apt repo, VS Code, Node 22, uv, build-essential, cmake, ninja, Git with SSH signing, GitHub CLI.</td></tr>
+      <tr><td>AI and dev</td><td>Claude Code from Anthropic's apt repo, VS Code, Node 22 with Corepack and pnpm, uv, build-essential, cmake, ninja, Git with SSH signing, GitHub CLI.</td></tr>
       <tr><td>Office</td><td>ArtCraft Flatpak defaults for PDF and Office files, LibreOffice fallback, one-block revert.</td></tr>
       <tr><td>Security</td><td>UFW tailnet-only, unattended-upgrades, AppArmor, telemetry removed.</td></tr>
       <tr><td>Server</td><td>No automatic suspend, persistent journal, weekly fstrim, optional restic backups.</td></tr>
@@ -262,6 +262,23 @@ tr:last-child td { border-bottom: none; }
     </tbody>
   </table>
   <div class="note"><strong>Version anchor:</strong> this stack was checked on 2026-12-12 against the Ubuntu 26.04 archive and vendor repositories. Re-check version-sensitive facts before treating it as current in a later year.</div>
+  <p class="section-intro">Read this table once before you paste. The goal is not to memorize commands. The goal is to recognize the three failure modes that take a server offline: a snap purge on TPM FDE, a Docker port that bypasses UFW, and a LUKS reboot with nobody at the keyboard. The rest is repeatable.</p>
+  <table class="checklist">
+    <thead><tr><th>2026 shift</th><th>What it means for this machine</th></tr></thead>
+    <tbody>
+      <tr><td>Snapd is optional on Classic, mandatory on TPM FDE</td><td>The guide checks <code>pc-kernel</code> before removing snapd. A blind purge can break boot.</td></tr>
+      <tr><td>Firefox and Thunderbird have official Mozilla apt repos</td><td>Real debs, deb822 sources, key pins. No PPA and no snap stub.</td></tr>
+      <tr><td>Claude Code publishes an apt repo</td><td>Apt-managed updates, no <code>curl | bash</code>, and no Node requirement.</td></tr>
+      <tr><td>CUDA belongs in containers</td><td>The host gets the NVIDIA driver and container toolkit, not the CUDA SDK.</td></tr>
+      <tr><td>Wayland is the only GNOME session</td><td>XWayland runs old tools. Test screen sharing, RDP, and older AI tools.</td></tr>
+      <tr><td>Remote access is private-network first</td><td>Tailscale only. No public ports and no router forwarding.</td></tr>
+      <tr><td>Docker bypasses UFW</td><td>Publish to <code>127.0.0.1</code> or use Tailscale Serve. Never publish <code>0.0.0.0</code>.</td></tr>
+      <tr><td>LUKS and remote reboots conflict</td><td>Unlock at the keyboard, or revisit TPM FDE if you need unattended reboots.</td></tr>
+      <tr><td>Python is managed by uv, Node by Corepack</td><td>Project-local toolchains. No global npm or pip installs.</td></tr>
+      <tr><td>ArtCraft office is still alpha</td><td>Keep LibreOffice and the revert block. Do not trust it with the only copy.</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><strong>Keep it current:</strong> re-check the Ubuntu point release, the vendor key fingerprints, and ArtCraft maturity before treating this page as current in a later year. The research notes list every source.</div>
 </section>
 
 <section id="s01">
@@ -777,6 +794,13 @@ node --version
 npm --version</code></pre>
   </div>
   <div class="note"><strong>Ubuntu 26.04 ships Node 22.22.</strong> Do not run <code>sudo npm install -g</code>. Use project-local installs, <code>npx</code>, or <code>corepack</code>. Claude Code itself does not use Node.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">pnpm through Corepack</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo corepack enable
+corepack prepare pnpm@latest --activate
+pnpm --version</code></pre>
+  </div>
+  <div class="note"><strong>pnpm is project-local, not a global replacement for npm.</strong> Use it when a repository declares pnpm in <code>packageManager</code>. Corepack reads that field and runs the pinned version. Do not install pnpm, yarn, and bun all at once. Add a runtime only when a project needs it.</div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">install uv</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>curl -fsSL https://astral.sh/uv/install.sh -o /tmp/uv-install.sh

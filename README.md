@@ -16,7 +16,7 @@ It installs updates, codecs, everyday apps, Chrome and Brave, VS Code, Discord, 
 
 `ubuntu-setup.html` is the second guide, for an Ubuntu machine that is already installed. It assumes a Classic install with a LUKS passphrase.
 
-It removes snapd and app snaps on a Classic install, replaces Firefox and optional Thunderbird with Mozilla debs, and installs Chrome, Bitwarden, Discord, the Ubuntu-recommended NVIDIA driver, Docker with the NVIDIA Container Toolkit, Tailscale-only SSH and RDP, Cockpit, ArtCraft office defaults, VS Code, Claude Code from Anthropic's apt repo, Git with SSH signing, and optional restic backups. No macOS theme. The stock Yaru look and wallpaper stay.
+It opens with a stack table and a 2026 shifts table. Then it removes snapd and app snaps on a Classic install, replaces Firefox and optional Thunderbird with Mozilla debs, and installs Chrome, Bitwarden, Discord, the Ubuntu-recommended NVIDIA driver, Docker with the NVIDIA Container Toolkit, Tailscale-only SSH and RDP, Cockpit, ArtCraft office defaults, VS Code, Node 22 with pnpm through Corepack, uv, Claude Code from Anthropic's apt repo, Git with SSH signing, and optional restic backups. No macOS theme. The stock Yaru look and wallpaper stay.
 
 Read the preflight before the snap removal block. If `snap list pc-kernel` shows a kernel snap, the install is TPM-backed FDE and snapd must stay.
 
