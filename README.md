@@ -14,7 +14,7 @@ It installs updates, codecs, everyday apps, Chrome and Brave, VS Code, Discord, 
 
 ## Ubuntu 26.04.1 LTS room PC and home server
 
-`ubuntu-setup.html` is the second guide, for an Ubuntu machine that is already installed. It assumes a Classic install with a LUKS passphrase.
+`ubuntu-setup.html` is the second guide, for an Ubuntu machine that is already installed. It assumes a Classic install. If you chose LUKS encryption, the LUKS caveats apply; if the root filesystem is plain ext4, the install is not encrypted and those caveats do not apply.
 
 Revision 4 opens on a two-tab page: Overview is the 60-second map, superbike legend, phase gates, recovery board, and glossary; Guide is the authoritative runbook with every command block. Both tabs are one offline HTML file. The Guide sets a fast mirror and installs Chrome before snapd is removed, so it stays readable. It then installs the personal desktop apps first: Firefox and optional Thunderbird from Mozilla, Bitwarden, Discord, Obsidian, Syncthing, Telegram, VLC, ArtCraft, and LibreOffice. Next is the developer stack: Git with SSH signing, Node 22 with pnpm through Corepack, uv, VS Code, and Claude Code. Last is the GPU and server work: the Ubuntu-recommended NVIDIA driver, Docker with the NVIDIA Container Toolkit, Tailscale, OpenSSH, UFW, RDP, Cockpit, and the Syncthing GUI over Tailscale. An optional agent mode points Claude Code at a DeepSeek endpoint. No macOS theme. The stock Yaru look and wallpaper stay.
 

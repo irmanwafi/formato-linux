@@ -92,6 +92,7 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 - The snapd purge was executed on 2026-12-13 after Chrome was installed. Any future run must confirm a non-snap browser before purge.
 - Bitwarden runs on X11 and Chrome runs on Wayland. The guide pins Chrome to X11 for paste. Revisit when the GNOME/Chromium clipboard bridge is fixed.
 - A LUKS passphrase and remote reboots conflict. After a power loss or reboot, the machine needs a human at the keyboard before Tailscale or SSH returns.
+- The acceptance machine is not LUKS-encrypted; root is ext4 directly. The LUKS boot caveat is conditional. The login and sudo passwords do not encrypt the disk.
 - Docker published ports bypass UFW. The AI repo must bind to localhost or use Tailscale Serve.
 - Obsidian is a vendor deb with no apt repo. Re-run the block to update. It is about 108 MB download and 347 MB installed.
 - Syncthing can create conflict files if the same note is edited on both machines. Do not edit concurrently.

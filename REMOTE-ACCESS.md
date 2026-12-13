@@ -85,7 +85,7 @@ Use the printed HTTPS URL from the MacBook. Do not use `tailscale funnel`; that 
 
 ## What to know
 
-- LUKS: after a reboot or power loss, type the disk passphrase at the keyboard. Tailscale, SSH, RDP, and Cockpit are unavailable until then.
+- This PC is not LUKS-encrypted: root is plain ext4. The LUKS boot caveat applies only if you reinstall with encryption. A login or sudo password is not disk encryption.
 - UFW allows incoming only on `tailscale0`. LAN traffic to 22, 3389, and 9090 is blocked by design.
 - Cockpit and RDP use the tailnet. Never port-forward them.
 - Set the Syncthing GUI username and password before running `tailscale serve`.
