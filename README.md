@@ -24,6 +24,10 @@ The guide deliberately installs OpenSSH, restricted to the Tailscale interface. 
 
 The local AI stack is not in this guide. It belongs in the separate AI repo. The Ubuntu guide stops at the GPU container foundation.
 
+## Remote access TLDR
+
+`REMOTE-ACCESS.md` is the short version for day-to-day use: the Tailscale node, MacBook SSH key, Cockpit and RDP URLs, Syncthing GUI note, UFW rules, LUKS reboot caveat, and the monthly update block.
+
 ## If something fails
 
 Read the last error lines, fix the cause, paste the block again. Every block is safe to re-run. The Xubuntu stock look comes back under Settings, Appearance; the Ubuntu stock look is already the default.

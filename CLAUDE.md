@@ -18,6 +18,7 @@ Lit pastes each block into the target machine by hand. There is no installer to 
 - `99-archive/research-notes-ubuntu.md`: the verified Ubuntu facts (package names, vendor URLs, apt sources, Tailscale, Docker, NVIDIA, ArtCraft, remote access). Read it before editing an Ubuntu command block.
 - `99-archive/docs/theme/fonts/`: the Geist woff2 files both guides embed as base64. Keep them.
 - `README.md`: one page. Explains how to open and follow both guides.
+- `REMOTE-ACCESS.md`: the TLDR for the tailnet, MacBook SSH key, Cockpit, RDP, Syncthing, UFW, and maintenance. Keep the machine-specific values current.
 - The root stays two product HTMLs plus the repo docs. Anything else goes in `99-archive/` or is deleted.
 
 ## Rules for xubuntu-setup.html
