@@ -38,7 +38,7 @@ Do not put passwords, private keys, API keys, or the DeepSeek key in this repo. 
 - OpenSSH, Cockpit on 9090, and UFW are active. UFW allows incoming traffic only on `tailscale0`.
 - Chrome is pinned to X11. Bitwarden copy and paste into Chrome works.
 - Desktop apps, ArtCraft, LibreOffice, and Syncthing are installed. The Syncthing service is active, but its GUI has no username or password yet and is localhost-only.
-- Git and GitHub CLI are configured for `irmanwafi`. The SSH key at `~/.ssh/id_ed25519` has a passphrase and is loaded in the GNOME Keyring agent. Commit signing works locally.
+- Git and GitHub CLI are configured for `irmanwafi`. The SSH key at `~/.ssh/id_ed25519` still has a passphrase, but automatic commit and tag signing is off to avoid a prompt after reboot. The key remains for optional GitHub use.
 - The guide is `ubuntu-setup.html` revision 4 with Overview and Guide tabs. The day-to-day remote details are in `REMOTE-ACCESS.md`.
 
 ## SSH server state
@@ -50,6 +50,20 @@ PC01 SSH host key fingerprint:
 ```text
 SHA256:DJYX9gKcjO4O/1VHrg5jxJlmS0b4YtnjOPI++4PPAXc (ED25519)
 ```
+
+## Git signing
+
+Automatic commit and tag signing is off (`commit.gpgsign=false`, `tag.gpgsign=false`) so a reboot never asks for the SSH key passphrase. The key at `~/.ssh/id_ed25519` still has its passphrase and is not uploaded to GitHub. The Git identity remains `irmanwafi <irmandecode@gmail.com>`.
+
+To re-enable signing after uploading the public key:
+
+```bash
+ssh-add ~/.ssh/id_ed25519
+git config --global commit.gpgsign true
+git config --global tag.gpgsign true
+```
+
+The passphrase is then asked once per session when you sign.
 
 ## Pending on the MacBook
 
@@ -89,7 +103,7 @@ Do not run the serve block before the GUI username and password are set. Do not 
 
 7. Optional RDP: Settings > System > Remote Desktop on PC01. Enable it, set credentials, then connect from the MacBook to `pc01.tail04dbf9.ts.net:3389` with Windows App.
 8. Optional restic backups: needs an external disk.
-9. Optional GitHub Verified badge: the SSH signing key is not uploaded to GitHub. Upload only the signing key if wanted. The public key fingerprint is `SHA256:DHjgHLeB+ZXsNqM5WME3RdwpQbfitMrogNcVbIjVIJQ`.
+9. Optional GitHub Verified badge: automatic signing is off and the SSH signing key is not uploaded to GitHub. Upload only the signing key if wanted, then re-enable signing as described in Git signing. The public key fingerprint is `SHA256:DHjgHLeB+ZXsNqM5WME3RdwpQbfitMrogNcVbIjVIJQ`.
 10. Optional DeepSeek agent on PC01: see the section below.
 
 ## Guardrails for Claude Code
@@ -155,5 +169,5 @@ claude doctor
 - [ ] `tailscale serve` for Syncthing run.
 - [ ] RDP decided and configured if wanted.
 - [ ] restic decided if an external disk is available.
-- [ ] GitHub Verified badge decided.
+- [ ] GitHub Verified badge decided (automatic signing is off for now).
 - [ ] DeepSeek env file set on any machine that needs agent mode.

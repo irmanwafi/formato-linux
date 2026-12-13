@@ -120,5 +120,5 @@ systemctl status syncthing@litchirays.service
 ## Still optional
 
 - restic backups: needs an external disk. See `ubuntu-setup.html` section 18.
-- GitHub verified commits: the SSH signing key is not uploaded. See `ubuntu-setup.html` section 09.
+- GitHub verified commits: automatic signing is off and the SSH signing key is not uploaded. See `PC01-STATUS.md` and `ubuntu-setup.html` section 09.
 - Ubuntu Pro: optional, check with `sudo pro status`.
