@@ -292,6 +292,7 @@ tr:last-child td { border-bottom: none; }
     <li>Wait for the prompt to return. Read the last lines. Then take the next block.</li>
     <li>sudo asks for your password. Type it and press Enter. It is normal.</li>
   </ol>
+  <div class="note"><strong>Revision 2 changes:</strong> the fast mirror block in section 03, the pnpm 10 pin in section 13, the Bitwarden to Chrome clipboard note in section 09, the NVIDIA helper fallback in section 05, the dearmored NVIDIA Container Toolkit key in section 06, the LibreOffice fallback in section 10, the corrected VS Code dock ID, and Chrome as the default browser. Everything else matches the original guide.</div>
   <div class="note"><strong>One block at a time.</strong> Do not paste several blocks at once. Every block is independent and safe to re-run. If a block fails, read the last error lines, fix the cause, and paste that block again.</div>
   <div class="note"><strong>This is a post-install guide.</strong> It does not repartition, change encryption, flash firmware, or reboot for you. It assumes a Classic Ubuntu install with a LUKS passphrase. If the preflight finds a <code>pc-kernel</code> snap, the install is TPM-backed FDE and snapd must stay. Stop before the snap removal block.</div>
   <div class="note"><strong>A LUKS passphrase means remote reboots need a human.</strong> After a reboot or power loss, the machine stops at the LUKS prompt. Tailscale, SSH, RDP, and Cockpit are unavailable until someone types the passphrase at the keyboard. Keep the machine on a UPS, avoid automatic reboots, or revisit TPM FDE if you need unattended reboots. This guide does not add a remote-unlock mechanism.</div>
@@ -333,6 +334,23 @@ mokutil --sb-state 2&gt;/dev/null || echo &quot;mokutil not installed&quot;</cod
 <section id="s03">
   <h2><span class="sec-num">03</span>System update and base tools</h2>
   <p class="section-intro">Bring the system current and install the small set of tools used by the rest of the guide. The list is deliberately short: compiler, download and archive tools, search, terminal multiplexer, Python headers, fonts, and disk health.</p>
+  <p class="section-intro">Set a fast mirror first. A fresh Ubuntu install often picks a country mirror that is slow or stalled; on this machine the Malaysian default was much slower than Singapore. This block points every Ubuntu suite, including security, at <code>mirror.sg.gs</code>. If you are not in Malaysia or Singapore, replace <code>MIRROR</code> with a mirror near you.</p>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">fast apt mirror</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>MIRROR=&quot;https://mirror.sg.gs/ubuntu/&quot;
+sudo cp -n /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list.d/ubuntu.sources.bak
+sudo sed -i -E &quot;s|^URIs:.*$|URIs: $MIRROR|&quot; /etc/apt/sources.list.d/ubuntu.sources
+grep -E &#x27;^URIs:&#x27; /etc/apt/sources.list.d/ubuntu.sources
+sudo apt update</code></pre>
+  </div>
+  <div class="note"><strong>The backup is <code>ubuntu.sources.bak</code> and apt ignores it.</strong> A good mirror answers in well under a second. If <code>apt update</code> shows hash mismatches or stalls, restore the backup or pick another mirror before continuing.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">check mirror speed</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>for url in https://mirror.sg.gs/ubuntu/ https://archive.ubuntu.com/ubuntu/; do
+  printf &#x27;%s &#x27; &quot;$url&quot;
+  curl -o /dev/null -s -m 10 -w &#x27;%{http_code} %{time_total}s\n&#x27; &quot;${url}dists/resolute/Release&quot;
+done</code></pre>
+  </div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">update and base tools</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>sudo apt update
@@ -409,6 +427,21 @@ systemctl status snapd 2&gt;/dev/null || true</code></pre>
     <div class="cmd-head"><span class="cmd-label">install the recommended driver</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>sudo ubuntu-drivers install</code></pre>
   </div>
+  <div class="note"><strong>If <code>ubuntu-drivers install</code> crashes with a Python traceback, do not patch files in <code>/usr/lib/python3</code>.</strong> Run the fallback block instead. It reads the package that <code>ubuntu-drivers devices</code> marks <code>recommended</code>, so the driver version is still chosen by Ubuntu, not hardcoded here.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">fallback: install the recommended package</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>DRIVER=$(ubuntu-drivers devices 2&gt;/dev/null | awk &#x27;/recommended/ {print $2; exit}&#x27;)
+if [ -n &quot;$DRIVER&quot; ]; then
+  sudo apt install -y &quot;$DRIVER&quot;
+else
+  echo &quot;No recommended driver found. Read the driver report above.&quot;
+fi</code></pre>
+  </div>
+  <div class="note"><strong>If an earlier workaround edited <code>/usr/lib/python3/dist-packages/UbuntuDrivers/detect.py</code>, restore the stock helper</strong> with the next block after the driver is installed. The reinstall overwrites the local edit; the installed driver stays.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">restore the stock driver helper</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo apt reinstall -y ubuntu-drivers-common</code></pre>
+  </div>
   <div class="note"><strong>Secure Boot:</strong> if the installer asks for a MOK password, write it down. After the next reboot, complete the blue MOK enrollment screen. If you skip it, the NVIDIA driver will not load. The guide does not force the reboot.</div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">firmware report</span><button class="copy-btn" type="button">Copy</button></div>
@@ -473,10 +506,11 @@ sudo tee /etc/docker/daemon.json &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
 EOF
 sudo systemctl restart docker</code></pre>
   </div>
-  <div class="note"><strong>Docker bypasses UFW.</strong> A container published with <code>-p 0.0.0.0:PORT:PORT</code> is reachable on the LAN even though UFW denies incoming. Bind published ports to <code>127.0.0.1</code> or use Tailscale Serve. The separate AI repo must follow this rule. The daemon file above also rotates container logs and keeps containers running when Docker restarts.</div>
+  <div class="note"><strong>Docker bypasses UFW.</strong> A container published with <code>-p 0.0.0.0:PORT:PORT</code> is reachable on the LAN even though UFW denies incoming. Bind published ports to <code>127.0.0.1</code> or use Tailscale Serve. The separate AI repo must follow this rule. The daemon file above also rotates container logs and keeps containers running when Docker restarts. If you already configured the NVIDIA runtime, re-run the last two lines of the NVIDIA Container Toolkit block after any edit to this file; <code>tee</code> replaces the whole file and removes the <code>nvidia</code> runtime.</div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">NVIDIA Container Toolkit</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey -o /tmp/nvidia-container-toolkit.gpg
+    <pre><code>curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey -o /tmp/nvidia-container-toolkit.asc
+gpg --dearmor &lt; /tmp/nvidia-container-toolkit.asc &gt; /tmp/nvidia-container-toolkit.gpg
 sudo install -m 0644 /tmp/nvidia-container-toolkit.gpg /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
 echo &quot;deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://nvidia.github.io/libnvidia-container/stable/deb/amd64/ /&quot; | sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list &gt;/dev/null
 sudo apt update
@@ -484,6 +518,7 @@ sudo apt install -y nvidia-container-toolkit
 sudo nvidia-ctk runtime configure --runtime=docker
 sudo systemctl restart docker</code></pre>
   </div>
+  <div class="note"><strong>apt needs a dearmored keyring here.</strong> NVIDIA publishes an armored key block. Earlier revisions installed it as <code>.gpg</code>, so apt reported <code>unsupported filetype</code> and <code>NO_PUBKEY</code>, and <code>nvidia-container-toolkit</code> never installed. The <code>gpg --dearmor</code> line fixes that. If you already ran the original guide, re-run this block.</div>
   <div class="note"><strong>This is NVIDIA's flat repository.</strong> The vendor list uses an <code>$(ARCH)</code> placeholder. The guide writes <code>amd64</code> explicitly because the GTX 1660 Super is an amd64 machine. The key is under <code>/usr/share/keyrings</code> because that is NVIDIA's documented path.</div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">GPU smoke test</span><button class="copy-btn" type="button">Copy</button></div>
@@ -662,6 +697,14 @@ flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flath
 flatpak install --user -y --noninteractive flathub com.bitwarden.desktop</code></pre>
   </div>
   <div class="note"><strong>The Bitwarden desktop ID for the dock is <code>com.bitwarden.desktop.desktop</code>.</strong> The Flatpak app ID is <code>com.bitwarden.desktop</code>. Flatpak is also used by ArtCraft in the next section.</div>
+  <div class="note"><strong>Bitwarden and Chrome use different display backends.</strong> Bitwarden's Flatpak runs on X11 (XWayland); Chrome 159 runs native Wayland. On some GNOME releases, copy in Bitwarden and paste in Chrome fails across that boundary. Two fixes: install the Bitwarden extension in Chrome (recommended, because it also autofills; extension ID <code>nngceckbapebfimnlniiiahkandclblb</code>), or pin Chrome to X11 with the next block. Also check the Bitwarden setting that clears the clipboard after a timeout.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">optional: pin Chrome to X11</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>mkdir -p &quot;$HOME/.local/share/applications&quot;
+sed &#x27;s|^Exec=/usr/bin/google-chrome-stable|Exec=/usr/bin/google-chrome-stable --ozone-platform=x11|&#x27; /usr/share/applications/google-chrome.desktop &gt; &quot;$HOME/.local/share/applications/google-chrome.desktop&quot;
+update-desktop-database &quot;$HOME/.local/share/applications&quot; 2&gt;/dev/null || true</code></pre>
+  </div>
+  <div class="note"><strong>Close Chrome completely, then reopen it from the dock.</strong> Both apps then share the X11 clipboard. To undo, delete <code>~/.local/share/applications/google-chrome.desktop</code> and reopen Chrome. This is a workaround; once the clipboard bridge works for you, remove the override.</div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">Discord</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>curl -fL &#x27;https://discord.com/api/download?platform=linux&amp;format=deb&#x27; -o /tmp/discord.deb
@@ -689,7 +732,7 @@ sudo systemctl enable --now syncthing@$USER.service</code></pre>
     <pre><code>sudo tailscale serve --bg http://127.0.0.1:8384
 sudo tailscale serve status</code></pre>
   </div>
-  <div class="note"><strong>The GUI is now tailnet-only.</strong> Open the printed HTTPS URL from the MacBook. On the MacBook, install Syncthing, add the room PC device ID, and accept the shared vault. Use the Tailscale IP as the device address if local discovery does not find it. Do not edit the same note on both machines at once; Syncthing creates conflict files.</div>
+  <div class="note"><strong>The GUI is now tailnet-only.</strong> This block needs the Tailscale login from section 07; if it says the node is not logged in, finish <code>sudo tailscale up</code> first. Open the printed HTTPS URL from the MacBook. On the MacBook, install Syncthing, add the room PC device ID, and accept the shared vault. Use the Tailscale IP as the device address if local discovery does not find it. Do not edit the same note on both machines at once; Syncthing creates conflict files.</div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">Telegram</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>flatpak install --user -y --noninteractive flathub org.telegram.desktop</code></pre>
@@ -712,6 +755,11 @@ flatpak list --app | grep -iE &#x27;bitwarden|telegram&#x27; || true</code></pre
 <section id="s10">
   <h2><span class="sec-num">10</span>ArtCraft office defaults</h2>
   <p class="section-intro">ArtCraft's office apps are Flatpak OCI apps: PdfCraft, WordCraft, DeckCraft, and GridCraft. They become the default handlers for PDF and Office formats. LibreOffice remains installed as the fallback. The native ArtCraft <code>.deb</code> is a different product (AI image and video), so it is not used here.</p>
+  <div class="note"><strong>Install the LibreOffice fallback first.</strong> A minimal Ubuntu install may not include it, and the revert block later assumes its desktop files exist.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">LibreOffice fallback</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo apt install -y libreoffice-writer libreoffice-calc libreoffice-impress</code></pre>
+  </div>
   <div class="note"><strong>ArtCraft office is early alpha.</strong> PdfCraft was early alpha and the other three were in development when the repo notes were checked on 2026-12-09. Keep backups of important files and keep LibreOffice installed. The last block in this section restores the stock handlers in one paste.</div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">install the ArtCraft office apps</span><button class="copy-btn" type="button">Copy</button></div>
@@ -748,7 +796,7 @@ xdg-mime default libreoffice-calc.desktop application/vnd.openxmlformats-officed
 xdg-mime default libreoffice-calc.desktop application/vnd.ms-excel
 xdg-mime default libreoffice-calc.desktop text/csv</code></pre>
   </div>
-  <div class="note"><strong>LibreOffice is part of the Ubuntu desktop.</strong> If it was removed, install <code>libreoffice-writer libreoffice-calc libreoffice-impress</code>. The revert block sets Papers for PDF and LibreOffice for Office formats.</div>
+  <div class="note"><strong>LibreOffice is part of the Ubuntu desktop.</strong> The LibreOffice fallback block above installs it if it is missing. The revert block sets Papers for PDF and LibreOffice for Office formats.</div>
 </section>
 
 <section id="s11">
@@ -834,9 +882,10 @@ npm --version</code></pre>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">pnpm through Corepack</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>sudo corepack enable
-corepack prepare pnpm@latest --activate
+corepack prepare pnpm@10 --activate
 pnpm --version</code></pre>
   </div>
+  <div class="note"><strong>Ubuntu 26.04 ships Corepack 0.24, which cannot run pnpm 12.</strong> <code>pnpm@latest</code> resolves to pnpm 12 and fails with <code>Cannot find module .../bin/pnpm.cjs</code>. Pin <code>pnpm@10</code> here. If a project pins a newer pnpm in <code>packageManager</code>, update Corepack first.</div>
   <div class="note"><strong>pnpm is project-local, not a global replacement for npm.</strong> Use it when a repository declares pnpm in <code>packageManager</code>. Corepack reads that field and runs the pinned version. Do not install pnpm, yarn, and bun all at once. Add a runtime only when a project needs it.</div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">install uv</span><button class="copy-btn" type="button">Copy</button></div>
@@ -908,7 +957,7 @@ gsettings set org.gnome.Ptyxis font-name &#x27;JetBrains Mono 11&#x27;</code></p
   <div class="note"><strong>If the Ptyxis keys fail, open Ptyxis once and rerun the last two lines.</strong> Ptyxis creates its profile on first launch. The wallpaper is not touched.</div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">dock favorites</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>gsettings set org.gnome.shell favorite-apps &quot;[&#x27;firefox.desktop&#x27;, &#x27;google-chrome.desktop&#x27;, &#x27;md.obsidian.Obsidian.desktop&#x27;, &#x27;org.gnome.Ptyxis.desktop&#x27;, &#x27;org.gnome.Nautilus.desktop&#x27;, &#x27;code.desktop&#x27;, &#x27;ai.storyteller.pdfcraft.desktop&#x27;, &#x27;com.bitwarden.desktop.desktop&#x27;, &#x27;org.telegram.desktop.desktop&#x27;, &#x27;discord.desktop&#x27;, &#x27;vlc.desktop&#x27;]&quot;</code></pre>
+    <pre><code>gsettings set org.gnome.shell favorite-apps &quot;[&#x27;firefox.desktop&#x27;, &#x27;google-chrome.desktop&#x27;, &#x27;md.obsidian.Obsidian.desktop&#x27;, &#x27;org.gnome.Ptyxis.desktop&#x27;, &#x27;org.gnome.Nautilus.desktop&#x27;, &#x27;com.microsoft.VSCode.desktop&#x27;, &#x27;ai.storyteller.pdfcraft.desktop&#x27;, &#x27;com.bitwarden.desktop.desktop&#x27;, &#x27;org.telegram.desktop.desktop&#x27;, &#x27;discord.desktop&#x27;, &#x27;vlc.desktop&#x27;]&quot;</code></pre>
   </div>
   <div class="note"><strong>If an app is not installed, its dock item is blank.</strong> Remove that desktop ID from the list or install the app. The IDs are the desktop files, not the package names.</div>
   <div class="cmd">
@@ -919,7 +968,7 @@ sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.ta
   <div class="note"><strong>This is deliberate for a home server.</strong> The screen may still blank, but SSH, RDP, and Cockpit keep working. To allow suspend again, run <code>sudo systemctl unmask sleep.target suspend.target hibernate.target hybrid-sleep.target</code> and restore the power setting.</div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">default browser</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>xdg-settings set default-web-browser firefox.desktop</code></pre>
+    <pre><code>xdg-settings set default-web-browser google-chrome.desktop</code></pre>
   </div>
   <p class="expected">The stock Yaru theme and wallpaper are unchanged. The terminal uses JetBrains Mono. The dock shows the apps you installed. The machine does not suspend on AC power.</p>
 </section>
