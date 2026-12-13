@@ -224,21 +224,23 @@ tr:last-child td { border-bottom: none; }
       <li><a href="#s00">Stack at a glance</a></li>
       <li><a href="#s01">How to use this page</a></li>
       <li><a href="#s02">Preflight: verify the machine</a></li>
-      <li><a href="#s03">System update and base tools</a></li>
+      <li><a href="#s03">System update, base tools, and Chrome</a></li>
       <li><a href="#s04">Remove snapd and app snaps</a></li>
-      <li><a href="#s05">NVIDIA driver, firmware, and media</a></li>
-      <li><a href="#s06">Docker and the GPU container foundation</a></li>
-      <li><a href="#s07">Remote access: Tailscale, SSH, RDP</a></li>
-      <li><a href="#s08">Cockpit web admin</a></li>
-      <li><a href="#s09">Desktop apps: browsers, notes, work, and media</a></li>
-      <li><a href="#s10">ArtCraft office defaults</a></li>
-      <li><a href="#s11">Developer base: Git, GitHub CLI, Git LFS</a></li>
-      <li><a href="#s12">Git and GitHub identity, keys, signing</a></li>
-      <li><a href="#s13">Node, uv, VS Code, and Claude Code</a></li>
-      <li><a href="#s14">GNOME server defaults</a></li>
-      <li><a href="#s15">Security, updates, and telemetry</a></li>
-      <li><a href="#s16">Backups with restic (optional)</a></li>
-      <li><a href="#s17">Cleanup, final check, and update all</a></li>
+      <li><a href="#s05">Desktop apps: browsers, notes, work, and media</a></li>
+      <li><a href="#s06">ArtCraft office defaults</a></li>
+      <li><a href="#s07">GNOME desktop defaults</a></li>
+      <li><a href="#s08">NVIDIA driver and firmware</a></li>
+      <li><a href="#s09">Docker and the GPU container foundation</a></li>
+      <li><a href="#s10">Developer base: Git, GitHub CLI, Git LFS</a></li>
+      <li><a href="#s11">Git and GitHub identity, keys, signing</a></li>
+      <li><a href="#s12">Node, uv, VS Code, and Claude Code</a></li>
+      <li><a href="#s13">Agent mode: Claude Code with DeepSeek (optional)</a></li>
+      <li><a href="#s14">Remote access: Tailscale, SSH, RDP, UFW</a></li>
+      <li><a href="#s15">Cockpit web admin</a></li>
+      <li><a href="#s16">Server extras: Syncthing GUI and sleep</a></li>
+      <li><a href="#s17">Security, updates, and telemetry</a></li>
+      <li><a href="#s18">Backups with restic (optional)</a></li>
+      <li><a href="#s19">Cleanup, final check, and update all</a></li>
     </ol>
   </nav>
 </div>
@@ -254,15 +256,15 @@ tr:last-child td { border-bottom: none; }
       <tr><td>Packages</td><td>APT-first, deb822 sources, signed vendor repos, no snapd on Classic. Mozilla Firefox and optional Thunderbird debs.</td></tr>
       <tr><td>GPU</td><td>Ubuntu-recommended NVIDIA driver, Docker CE, NVIDIA Container Toolkit. No CUDA toolkit on the host.</td></tr>
       <tr><td>Remote</td><td>Tailscale, OpenSSH restricted to the tailnet, GNOME Remote Desktop, Cockpit. No public ports.</td></tr>
-      <tr><td>AI and dev</td><td>Claude Code from Anthropic's apt repo, VS Code, Node 22 with Corepack and pnpm, uv, build-essential, cmake, ninja, Git with SSH signing, GitHub CLI.</td></tr>
+      <tr><td>AI and dev</td><td>Claude Code from Anthropic's apt repo with an optional DeepSeek endpoint, VS Code, Node 22 with Corepack and pnpm, uv, build-essential, cmake, ninja, Git with SSH signing, GitHub CLI.</td></tr>
       <tr><td>Office</td><td>ArtCraft Flatpak defaults for PDF and Office files, LibreOffice fallback, one-block revert.</td></tr>
       <tr><td>Personal</td><td>Obsidian from the official deb, Syncthing over Tailscale, Telegram from Flathub, VLC from apt, Discord, Bitwarden.</td></tr>
       <tr><td>Security</td><td>UFW tailnet-only, unattended-upgrades, AppArmor, telemetry removed.</td></tr>
       <tr><td>Server</td><td>No automatic suspend, persistent journal, weekly fstrim, optional restic backups.</td></tr>
-      <tr><td>Not included</td><td>Local models, Ollama, Open WebUI, ComfyUI, Samba, PPAs, public SSH or RDP, themes.</td></tr>
+      <tr><td>Not included</td><td>Local models, Ollama, Open WebUI, ComfyUI, Samba, PPAs, public SSH or RDP, themes, unattended root agents.</td></tr>
     </tbody>
   </table>
-  <div class="note"><strong>Version anchor:</strong> this stack was checked on 2026-12-12 against the Ubuntu 26.04 archive and vendor repositories. Re-check version-sensitive facts before treating it as current in a later year.</div>
+  <div class="note"><strong>Version anchor:</strong> this stack was checked on 2026-12-12 and re-checked on 2026-12-13 against the Ubuntu 26.04 archive and vendor repositories. Re-check version-sensitive facts before treating it as current in a later year.</div>
   <p class="section-intro">Read this table once before you paste. The goal is not to memorize commands. The goal is to recognize the three failure modes that take a server offline: a snap purge on TPM FDE, a Docker port that bypasses UFW, and a LUKS reboot with nobody at the keyboard. The rest is repeatable.</p>
   <table class="checklist">
     <thead><tr><th>2026 shift</th><th>What it means for this machine</th></tr></thead>
@@ -285,18 +287,20 @@ tr:last-child td { border-bottom: none; }
 
 <section id="s01">
   <h2><span class="sec-num">01</span>How to use this page</h2>
-  <p class="section-intro">Ubuntu is already installed. This page turns it into a lean APT-first room PC and home server. It verifies the machine first, then removes snaps, installs the GPU and Docker foundation, sets up Tailscale-only remote access, and finishes the developer stack. Work top to bottom. One block at a time.</p>
+  <p class="section-intro">Ubuntu is already installed. This page turns it into a lean APT-first room PC and home server. It sets a fast mirror and installs Chrome first, then your personal desktop apps, developer tools, and finally the GPU, Docker, remote access, security, and backups. Work top to bottom. One block at a time.</p>
   <ol>
     <li>Open a terminal: press <strong>Ctrl+Alt+T</strong>.</li>
     <li>Click <strong>Copy</strong> on a block, paste with <strong>Ctrl+Shift+V</strong>, then press Enter.</li>
     <li>Wait for the prompt to return. Read the last lines. Then take the next block.</li>
     <li>sudo asks for your password. Type it and press Enter. It is normal.</li>
   </ol>
-  <div class="note"><strong>Revision 2 changes:</strong> the fast mirror block in section 03, the pnpm 10 pin in section 13, the Bitwarden to Chrome clipboard note in section 09, the NVIDIA helper fallback in section 05, the dearmored NVIDIA Container Toolkit key in section 06, the LibreOffice fallback in section 10, the corrected VS Code dock ID, and Chrome as the default browser. Everything else matches the original guide.</div>
+  <div class="note"><strong>Revision 3 changes:</strong> Chrome is installed before snapd is removed so the page stays readable. The order is now personal desktop apps first, developer tools next, and GPU, Docker, Tailscale, SSH, RDP, Cockpit, and UFW last. The guide also fixes the slow mirror, the Ubuntu driver fallback, the NVIDIA Container Toolkit key, pnpm 10, Bitwarden to Chrome paste, GitHub CLI key scopes, the UFW prompt, and SSH key re-runs. Agent mode with Claude Code and DeepSeek is optional.</div>
+  <div class="note"><strong>Before you start:</strong> save this HTML to the machine and to a phone or pendrive. Section 04 removes the Firefox snap, so section 03 installs Chrome first. Keep this page open in Chrome while you work. If you lose the browser anyway, install <code>epiphany-browser</code> or <code>dillo</code>, open the local file, continue, then remove them.</div>
+  <div class="note"><strong>Known traps, already handled:</strong> slow country mirror (section 03), Chrome removed with the Firefox snap (section 03 installs Chrome first), <code>ubuntu-drivers install</code> crash (section 08 fallback), NVIDIA Container Toolkit key ignored by apt (section 09 dearmor), <code>pnpm@latest</code> failing on Corepack 0.24 (section 12 pins pnpm 10), Bitwarden to Chrome paste (section 03 X11 pin and section 05 note), and GitHub CLI key upload scopes (section 11).</div>
   <div class="note"><strong>One block at a time.</strong> Do not paste several blocks at once. Every block is independent and safe to re-run. If a block fails, read the last error lines, fix the cause, and paste that block again.</div>
   <div class="note"><strong>This is a post-install guide.</strong> It does not repartition, change encryption, flash firmware, or reboot for you. It assumes a Classic Ubuntu install with a LUKS passphrase. If the preflight finds a <code>pc-kernel</code> snap, the install is TPM-backed FDE and snapd must stay. Stop before the snap removal block.</div>
   <div class="note"><strong>A LUKS passphrase means remote reboots need a human.</strong> After a reboot or power loss, the machine stops at the LUKS prompt. Tailscale, SSH, RDP, and Cockpit are unavailable until someone types the passphrase at the keyboard. Keep the machine on a UPS, avoid automatic reboots, or revisit TPM FDE if you need unattended reboots. This guide does not add a remote-unlock mechanism.</div>
-  <p class="section-intro">What you end up with: stock Ubuntu 26.04.1 GNOME on Wayland, no app snaps and no snapd, Mozilla Firefox and optional Thunderbird debs, Chrome, Obsidian, Syncthing, Telegram, VLC, Bitwarden, Discord, the Ubuntu-recommended NVIDIA driver, Docker with the NVIDIA Container Toolkit, Tailscale-only SSH and RDP, Cockpit, ArtCraft office defaults, VS Code, Claude Code from Anthropic's apt repo, Git with SSH signing, and optional restic backups. The wallpaper and the stock Yaru theme stay as shipped.</p>
+  <p class="section-intro">What you end up with: stock Ubuntu 26.04.1 GNOME on Wayland, no app snaps and no snapd, Mozilla Firefox and optional Thunderbird debs, Chrome as the default browser, Obsidian, Syncthing, Telegram, VLC, Bitwarden, Discord, the Ubuntu-recommended NVIDIA driver, Docker with the NVIDIA Container Toolkit, Tailscale-only SSH and RDP, Cockpit, ArtCraft office defaults, VS Code, Claude Code from Anthropic's apt repo with an optional DeepSeek agent setup, Git with SSH signing, and optional restic backups. The wallpaper and the stock Yaru theme stay as shipped.</p>
 </section>
 
 <section id="s02">
@@ -332,8 +336,8 @@ mokutil --sb-state 2&gt;/dev/null || echo &quot;mokutil not installed&quot;</cod
 </section>
 
 <section id="s03">
-  <h2><span class="sec-num">03</span>System update and base tools</h2>
-  <p class="section-intro">Bring the system current and install the small set of tools used by the rest of the guide. The list is deliberately short: compiler, download and archive tools, search, terminal multiplexer, Python headers, fonts, and disk health.</p>
+  <h2><span class="sec-num">03</span>System update, base tools, and Chrome</h2>
+  <p class="section-intro">Set the fast mirror, bring the system current, install the base tools, and install Chrome before snapd is removed. The list is deliberately short: compiler, download and archive tools, search, terminal multiplexer, Python headers, fonts, and disk health.</p>
   <p class="section-intro">Set a fast mirror first. A fresh Ubuntu install often picks a country mirror that is slow or stalled; on this machine the Malaysian default was much slower than Singapore. This block points every Ubuntu suite, including security, at <code>mirror.sg.gs</code>. If you are not in Malaysia or Singapore, replace <code>MIRROR</code> with a mirror near you.</p>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">fast apt mirror</span><button class="copy-btn" type="button">Copy</button></div>
@@ -369,6 +373,33 @@ SystemMaxUse=500M
 EOF
 sudo systemctl restart systemd-journald</code></pre>
   </div>
+
+  <p class="section-intro">Install Chrome here, before removing snapd. Chrome is a deb from Google's repository, not a snap, so it survives section 04 and keeps this page readable. The X11 pin makes Bitwarden copy and paste work in Chrome later.</p>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Chrome before snap removal</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://dl.google.com/linux/linux_signing_key.pub -o /tmp/google-chrome.asc
+sudo install -m 0644 /tmp/google-chrome.asc /etc/apt/keyrings/google-chrome.asc
+sudo tee /etc/apt/sources.list.d/google-chrome.sources &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
+Types: deb
+URIs: https://dl.google.com/linux/chrome/deb/
+Suites: stable
+Components: main
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/google-chrome.asc
+EOF
+sudo apt update
+sudo apt install -y google-chrome-stable</code></pre>
+  </div>
+  <div class="note"><strong>Open this HTML in Chrome before continuing.</strong> Section 04 removes the Firefox snap. Chrome survives. If Chrome fails to install, stop and use the phone, pendrive, or other copy of this page.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">pin Chrome to X11</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>mkdir -p &quot;$HOME/.local/share/applications&quot;
+sed &#x27;s|^Exec=/usr/bin/google-chrome-stable|Exec=/usr/bin/google-chrome-stable --ozone-platform=x11|&#x27; /usr/share/applications/google-chrome.desktop &gt; &quot;$HOME/.local/share/applications/google-chrome.desktop&quot;
+update-desktop-database &quot;$HOME/.local/share/applications&quot; 2&gt;/dev/null || true</code></pre>
+  </div>
+  <div class="note"><strong>If Chrome is open, close it completely, then reopen it from the dock.</strong> Chrome now uses the X11 clipboard, which Bitwarden will use later. To undo, delete <code>~/.local/share/applications/google-chrome.desktop</code> and reopen Chrome. This is a workaround; once the clipboard bridge works for you, remove the override.</div>
+  <p class="expected">Chrome opens this file from disk, and the dock launches Chrome with the X11 clipboard.</p>
   <p class="expected">No errors. A new kernel may have been installed. Reboot when convenient; the NVIDIA section will need it.</p>
 </section>
 
@@ -377,20 +408,27 @@ sudo systemctl restart systemd-journald</code></pre>
   <p class="section-intro">Ubuntu Desktop ships Firefox, Thunderbird, App Center, the firmware updater, and the security center as snaps. On a Classic install, <code>snapd</code> is a Recommends of the desktop meta packages, not a hard dependency. That makes removal possible. On TPM-backed FDE it is part of the boot chain and must stay. Confirm Classic again before removing.</p>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">confirm Classic</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>if snap list pc-kernel &gt;/dev/null 2&gt;&amp;1; then
+    <pre><code>if ! command -v google-chrome-stable &gt;/dev/null 2&gt;&amp;1; then
+  echo &quot;STOP: Chrome is not installed. Do the Chrome block in section 03 first.&quot;
+elif snap list pc-kernel &gt;/dev/null 2&gt;&amp;1; then
   echo &quot;STOP: TPM FDE detected. Do not run the removal block.&quot;
 else
-  echo &quot;Classic. Safe to continue.&quot;
+  echo &quot;Classic install and Chrome is present. Safe to continue.&quot;
 fi</code></pre>
   </div>
-  <div class="cmd">
+    <div class="note"><strong>Chrome must be installed before this block.</strong> If you already lost the browser, install <code>epiphany-browser</code> or <code>dillo</code> from apt, open this file from disk, continue, then remove them with <code>sudo apt purge -y epiphany-browser dillo</code>. The next block removes the Firefox snap.</div>
+<div class="cmd">
     <div class="cmd-head"><span class="cmd-label">remove all snaps and snapd</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>snaps=$(snap list 2&gt;/dev/null | awk &#x27;NR&gt;1 &amp;&amp; $1!=&quot;snapd&quot; {print $1}&#x27;)
-if [ -n &quot;$snaps&quot; ]; then
-  sudo snap remove --purge $snaps
-fi
-sudo snap remove --purge snapd 2&gt;/dev/null || true
-sudo apt purge -y snapd</code></pre>
+    <pre><code>if ! command -v google-chrome-stable &gt;/dev/null 2&gt;&amp;1; then
+  echo &quot;STOP: install Chrome in section 03 first.&quot;
+else
+  snaps=$(snap list 2&gt;/dev/null | awk &#x27;NR&gt;1 &amp;&amp; $1!=&quot;snapd&quot; {print $1}&#x27;)
+  if [ -n &quot;$snaps&quot; ]; then
+    sudo snap remove --purge $snaps
+  fi
+  sudo snap remove --purge snapd 2&gt;/dev/null || true
+  sudo apt purge -y snapd
+fi</code></pre>
   </div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">pin snapd out</span><button class="copy-btn" type="button">Copy</button></div>
@@ -417,8 +455,186 @@ systemctl status snapd 2&gt;/dev/null || true</code></pre>
 </section>
 
 <section id="s05">
-  <h2><span class="sec-num">05</span>NVIDIA driver, firmware, and media</h2>
-  <p class="section-intro">Install the Ubuntu-recommended NVIDIA driver for the GTX 1660 Super. The guide reports firmware and never flashes it automatically. Media codecs are included because the machine is also a daily-use room PC.</p>
+  <h2><span class="sec-num">05</span>Desktop apps: browsers, notes, work, and media</h2>
+  <p class="section-intro">Firefox and optional Thunderbird come from Mozilla's official apt repository. Chrome is already installed in section 03. Bitwarden and Telegram come from Flathub. Obsidian comes from its official deb. VLC, Syncthing, and the media codecs come from apt. Discord comes from its official deb. No snap versions.</p>
+  <div class="note"><strong>Install only what you use weekly.</strong> Every GUI app adds disk and update surface. Obsidian is about 108 MB to download and 347 MB installed. The guide does not install Slack, Zoom, Signal, OBS, Kdenlive, or Steam unless you add them yourself.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Mozilla signing key</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://packages.mozilla.org/apt/repo-signing-key.gpg -o /tmp/mozilla.gpg
+sudo install -m 0644 /tmp/mozilla.gpg /etc/apt/keyrings/packages.mozilla.org.asc
+gpg --show-keys --with-fingerprint /etc/apt/keyrings/packages.mozilla.org.asc</code></pre>
+  </div>
+  <div class="note"><strong>Expected Mozilla fingerprint:</strong> <code>35BA A0B3 3E9E B396 F59C A838 C0BA 5CE6 DC63 15A3</code>. If it differs, stop and do not install.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Firefox repository and pin</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo tee /etc/apt/sources.list.d/mozilla.sources &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
+Types: deb
+URIs: https://packages.mozilla.org/apt
+Suites: mozilla
+Components: main
+Signed-By: /etc/apt/keyrings/packages.mozilla.org.asc
+EOF
+sudo tee /etc/apt/preferences.d/mozilla &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
+Package: *
+Pin: origin packages.mozilla.org
+Pin-Priority: 1000
+EOF
+sudo tee /etc/apt/preferences.d/mozilla-ubuntu-pin &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
+Package: firefox thunderbird
+Pin: release o=Ubuntu
+Pin-Priority: -1
+EOF
+sudo apt update
+sudo apt install -y firefox</code></pre>
+  </div>
+  <div class="note"><strong>The Ubuntu <code>firefox</code> package is a snap stub.</strong> The pin gives Mozilla's deb priority 1000 and blocks the Ubuntu stub. The Firefox snap was removed in section 04.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">optional Thunderbird</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo tee /etc/apt/sources.list.d/thunderbird.sources &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
+Types: deb
+URIs: https://packages.mozilla.org/apt
+Suites: thunderbird-deb
+Components: main
+Signed-By: /etc/apt/keyrings/packages.mozilla.org.asc
+EOF
+sudo apt update
+sudo apt install -y thunderbird</code></pre>
+  </div>
+  <div class="note"><strong>Thunderbird is optional.</strong> Use it only if you want a desktop mail client. The Ubuntu package is also a snap stub; the same Mozilla pin blocks it.</div>
+  
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Flatpak and Bitwarden</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo apt install -y flatpak xdg-desktop-portal-gnome
+flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+flatpak install --user -y --noninteractive flathub com.bitwarden.desktop</code></pre>
+  </div>
+  <div class="note"><strong>The Bitwarden desktop ID for the dock is <code>com.bitwarden.desktop.desktop</code>.</strong> The Flatpak app ID is <code>com.bitwarden.desktop</code>. Flatpak is also used by ArtCraft in the next section.</div>
+  <div class="note"><strong>Bitwarden and Chrome use different display backends.</strong> Bitwarden's Flatpak runs on X11 (XWayland); Chrome 159 runs native Wayland. On some GNOME releases, copy in Bitwarden and paste in Chrome fails across that boundary. Two fixes: install the Bitwarden extension in Chrome (recommended, because it also autofills; extension ID <code>nngceckbapebfimnlniiiahkandclblb</code>), or pin Chrome to X11 (this guide does that in section 03). Also check the Bitwarden setting that clears the clipboard after a timeout.</div>
+  
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Discord</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>curl -fL &#x27;https://discord.com/api/download?platform=linux&amp;format=deb&#x27; -o /tmp/discord.deb
+sudo apt install -y /tmp/discord.deb</code></pre>
+  </div>
+  <div class="note"><strong>Discord's deb is a bootstrapper.</strong> It installs into your home directory and updates itself. It is not managed by apt after the first install.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Obsidian official deb</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>OBSIDIAN_JSON=$(curl -fsSL https://api.github.com/repos/obsidianmd/obsidian-releases/releases/latest)
+OBSIDIAN_DEB=$(printf &#x27;%s&#x27; &quot;$OBSIDIAN_JSON&quot; | jq -r &#x27;.assets[] | select(.name | endswith(&quot;_amd64.deb&quot;)) | .browser_download_url&#x27; | head -n 1)
+OBSIDIAN_SHA=$(printf &#x27;%s&#x27; &quot;$OBSIDIAN_JSON&quot; | jq -r &#x27;.assets[] | select(.name | endswith(&quot;_amd64.deb&quot;)) | .digest&#x27; | head -n 1 | sed &#x27;s/^sha256://&#x27;)
+curl -fL &quot;$OBSIDIAN_DEB&quot; -o /tmp/obsidian.deb
+echo &quot;$OBSIDIAN_SHA  /tmp/obsidian.deb&quot; | sha256sum -c -
+sudo apt install -y /tmp/obsidian.deb</code></pre>
+  </div>
+  <div class="note"><strong>This is Obsidian's official vendor deb.</strong> It installs <code>/opt/Obsidian</code>, <code>/usr/bin/obsidian</code>, <code>obsidian-cli</code>, and the desktop ID <code>md.obsidian.Obsidian.desktop</code>. The block reads the latest release, downloads it, and verifies the SHA256 digest published by GitHub before apt installs it. There is no Obsidian apt repository, so re-run this block to update.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Syncthing for the Obsidian vault</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo apt install -y syncthing
+sudo systemctl enable --now syncthing@$USER.service</code></pre>
+  </div>
+  <div class="note"><strong>Syncthing runs as your user at boot.</strong> Open <code>http://127.0.0.1:8384</code> on the room PC, set a GUI username and password, add the Obsidian vault folder, and add the MacBook device. The service is not exposed to the LAN. The GUI stays local until the server extras section; set a username and password before you expose it.</div>
+  
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Telegram</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>flatpak install --user -y --noninteractive flathub org.telegram.desktop</code></pre>
+  </div>
+  <div class="note"><strong>Telegram is the official Flatpak.</strong> Desktop ID <code>org.telegram.desktop.desktop</code>. It updates with <code>flatpak update</code>.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">VLC</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo apt install -y vlc</code></pre>
+  </div>
+  <div class="note"><strong>VLC comes from the Ubuntu archive.</strong> Desktop ID <code>vlc.desktop</code>. It updates with apt.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">media codecs</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo apt install -y ffmpeg gstreamer1.0-libav gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly libavcodec-extra</code></pre>
+  </div>
+  <div class="note"><strong>Media codecs for VLC and browsers.</strong> This installs ffmpeg, the GStreamer codecs, and the extra AV codec set. Re-run the block if a new codec package is needed later.</div>
+<div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">verify desktop apps</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>for c in firefox google-chrome discord obsidian syncthing vlc; do
+  command -v &quot;$c&quot; || echo &quot;MISSING $c&quot;
+done
+flatpak list --app | grep -iE &#x27;bitwarden|telegram&#x27; || true</code></pre>
+  </div>
+</section>
+
+<section id="s06">
+  <h2><span class="sec-num">06</span>ArtCraft office defaults</h2>
+  <p class="section-intro">ArtCraft's office apps are Flatpak OCI apps: PdfCraft, WordCraft, DeckCraft, and GridCraft. They become the default handlers for PDF and Office formats. LibreOffice remains installed as the fallback. The native ArtCraft <code>.deb</code> is a different product (AI image and video), so it is not used here.</p>
+  <div class="note"><strong>Install the LibreOffice fallback first.</strong> A minimal Ubuntu install may not include it, and the revert block later assumes its desktop files exist.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">LibreOffice fallback</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo apt install -y libreoffice-writer libreoffice-calc libreoffice-impress</code></pre>
+  </div>
+  <div class="note"><strong>ArtCraft office is early alpha.</strong> PdfCraft was early alpha and the other three were in development when the repo notes were checked on 2026-12-09. Keep backups of important files and keep LibreOffice installed. The last block in this section restores the stock handlers in one paste.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">install the ArtCraft office apps</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --user --if-not-exists artcraft-oci https://getartcraft.com/artcraft-oci.flatpakrepo
+flatpak install --user -y --noninteractive artcraft-oci ai.storyteller.pdfcraft ai.storyteller.wordcraft ai.storyteller.deckcraft ai.storyteller.gridcraft</code></pre>
+  </div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">make ArtCraft the defaults</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>xdg-mime default ai.storyteller.pdfcraft.desktop application/pdf
+xdg-mime default ai.storyteller.wordcraft.desktop application/vnd.openxmlformats-officedocument.wordprocessingml.document
+xdg-mime default ai.storyteller.wordcraft.desktop application/msword
+xdg-mime default ai.storyteller.deckcraft.desktop application/vnd.openxmlformats-officedocument.presentationml.presentation
+xdg-mime default ai.storyteller.deckcraft.desktop application/vnd.ms-powerpoint
+xdg-mime default ai.storyteller.gridcraft.desktop application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+xdg-mime default ai.storyteller.gridcraft.desktop application/vnd.ms-excel
+xdg-mime default ai.storyteller.gridcraft.desktop text/csv</code></pre>
+  </div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">check the defaults</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>for m in application/pdf application/vnd.openxmlformats-officedocument.wordprocessingml.document application/vnd.openxmlformats-officedocument.presentationml.presentation application/vnd.openxmlformats-officedocument.spreadsheetml.sheet text/csv; do
+  printf &#x27;%s -&gt; &#x27; &quot;$m&quot;
+  xdg-mime query default &quot;$m&quot;
+done</code></pre>
+  </div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">revert to stock and LibreOffice</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>xdg-mime default org.gnome.Papers.desktop application/pdf
+xdg-mime default libreoffice-writer.desktop application/vnd.openxmlformats-officedocument.wordprocessingml.document
+xdg-mime default libreoffice-writer.desktop application/msword
+xdg-mime default libreoffice-impress.desktop application/vnd.openxmlformats-officedocument.presentationml.presentation
+xdg-mime default libreoffice-impress.desktop application/vnd.ms-powerpoint
+xdg-mime default libreoffice-calc.desktop application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+xdg-mime default libreoffice-calc.desktop application/vnd.ms-excel
+xdg-mime default libreoffice-calc.desktop text/csv</code></pre>
+  </div>
+  <div class="note"><strong>LibreOffice is part of the Ubuntu desktop.</strong> The LibreOffice fallback block above installs it if it is missing. The revert block sets Papers for PDF and LibreOffice for Office formats.</div>
+</section>
+
+<section id="s07">
+  <h2><span class="sec-num">07</span>GNOME desktop defaults</h2>
+  <p class="section-intro">Keep the stock Ubuntu look. No theme, no icon pack, no wallpaper change. Set dark mode, JetBrains Mono, and a curated dock. The server sleep settings are in section 16.</p>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">dark mode and terminal font</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>gsettings set org.gnome.desktop.interface color-scheme &#x27;prefer-dark&#x27;
+gsettings set org.gnome.desktop.interface monospace-font-name &#x27;JetBrains Mono 11&#x27;
+gsettings set org.gnome.Ptyxis use-system-font false
+gsettings set org.gnome.Ptyxis font-name &#x27;JetBrains Mono 11&#x27;</code></pre>
+  </div>
+  <div class="note"><strong>If the Ptyxis keys fail, open Ptyxis once and rerun the last two lines.</strong> Ptyxis creates its profile on first launch. The wallpaper is not touched.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">dock favorites</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>gsettings set org.gnome.shell favorite-apps &quot;[&#x27;firefox.desktop&#x27;, &#x27;google-chrome.desktop&#x27;, &#x27;md.obsidian.Obsidian.desktop&#x27;, &#x27;org.gnome.Ptyxis.desktop&#x27;, &#x27;org.gnome.Nautilus.desktop&#x27;, &#x27;com.microsoft.VSCode.desktop&#x27;, &#x27;ai.storyteller.pdfcraft.desktop&#x27;, &#x27;com.bitwarden.desktop.desktop&#x27;, &#x27;org.telegram.desktop.desktop&#x27;, &#x27;discord.desktop&#x27;, &#x27;vlc.desktop&#x27;]&quot;</code></pre>
+  </div>
+  <div class="note"><strong>If an app is not installed, its dock item is blank.</strong> Remove that desktop ID from the list or install the app. The IDs are the desktop files, not the package names.</div>
+  
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">default browser</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>xdg-settings set default-web-browser google-chrome.desktop</code></pre>
+  </div>
+  <div class="note"><strong>Chrome is the default because section 03 pins it to X11 for the Bitwarden paste fix.</strong> If you prefer Firefox, use <code>firefox.desktop</code> instead.</div>
+
+  <p class="expected">The stock Yaru theme and wallpaper are unchanged. The terminal uses JetBrains Mono. The dock shows the apps you installed. </p>
+</section>
+
+<section id="s08">
+  <h2><span class="sec-num">08</span>NVIDIA driver and firmware</h2>
+  <p class="section-intro">Install the Ubuntu-recommended NVIDIA driver for the GTX 1660 Super. The guide reports firmware and never flashes it automatically. Media codecs are installed with VLC in the desktop section.</p>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">driver report</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>ubuntu-drivers devices</code></pre>
@@ -449,10 +665,7 @@ fi</code></pre>
 sudo fwupdmgr get-updates || true</code></pre>
   </div>
   <div class="note"><strong>Firmware is report-only.</strong> If updates are listed, read them and apply with <code>sudo fwupdmgr update</code> when you have a recovery plan. Firmware flashing can require a reboot and a recovery key on encrypted systems.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">media codecs</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo apt install -y ffmpeg gstreamer1.0-libav gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly libavcodec-extra</code></pre>
-  </div>
+  
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">GPU monitor</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>sudo apt install -y nvtop</code></pre>
@@ -462,11 +675,11 @@ sudo fwupdmgr get-updates || true</code></pre>
     <pre><code>nvidia-smi
 nvtop -v</code></pre>
   </div>
-  <p class="expected">The driver and GPU appear in <code>nvidia-smi</code>. If not, reboot first, then re-run section 05. The 6GB VRAM is enough for small models and containers, not for large local inference.</p>
+  <p class="expected">The driver and GPU appear in <code>nvidia-smi</code>. If not, reboot first, then re-run section 08. The 6GB VRAM is enough for small models and containers, not for large local inference.</p>
 </section>
 
-<section id="s06">
-  <h2><span class="sec-num">06</span>Docker and the GPU container foundation</h2>
+<section id="s09">
+  <h2><span class="sec-num">09</span>Docker and the GPU container foundation</h2>
   <p class="section-intro">Install Docker CE from Docker's apt repository and the NVIDIA Container Toolkit from NVIDIA's repository. This prepares the GPU for containers. It installs no models and no Ollama. The separate AI repo owns that stack.</p>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">Docker key and repository</span><button class="copy-btn" type="button">Copy</button></div>
@@ -532,275 +745,8 @@ docker compose version</code></pre>
   </div>
 </section>
 
-<section id="s07">
-  <h2><span class="sec-num">07</span>Remote access: Tailscale, SSH, RDP</h2>
-  <p class="section-intro">Tailscale is the private network for the room PC. It is simpler than Twingate for one personal server: free personal plan, official apt repo, MagicDNS, and ACLs. The guide keeps SSH, RDP, and Cockpit off the LAN and internet. Nothing is port-forwarded on the router.</p>
-  <div class="note"><strong>This section deliberately installs OpenSSH.</strong> It is the one exception to the older no-SSH rule. VS Code Remote SSH and Claude Code expect a standard SSH server. OpenSSH is restricted to the Tailscale interface and uses keys only. No password login, no root login, no port 22 on the LAN or internet.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">Tailscale key and repository</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/resolute.noarmor.gpg -o /tmp/tailscale.gpg
-sudo install -m 0644 /tmp/tailscale.gpg /etc/apt/keyrings/tailscale-archive-keyring.gpg
-sudo tee /etc/apt/sources.list.d/tailscale.sources &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
-Types: deb
-URIs: https://pkgs.tailscale.com/stable/ubuntu
-Suites: resolute
-Components: main
-Signed-By: /etc/apt/keyrings/tailscale-archive-keyring.gpg
-EOF
-sudo apt update
-sudo apt install -y tailscale</code></pre>
-  </div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">join the tailnet</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo tailscale up</code></pre>
-  </div>
-  <div class="note"><strong>It prints a URL.</strong> Open it on the MacBook, sign in, and approve the room PC. Install Tailscale on the MacBook and use the same tailnet. The free personal plan is enough.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">Tailscale status</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>tailscale status
-tailscale ip -4</code></pre>
-  </div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">OpenSSH server</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo apt install -y openssh-server</code></pre>
-  </div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">SSH hardening</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo tee /etc/ssh/sshd_config.d/99-hardening.conf &gt;/dev/null &lt;&lt;EOF
-PasswordAuthentication no
-KbdInteractiveAuthentication no
-PermitRootLogin no
-PubkeyAuthentication yes
-AllowUsers $USER
-EOF
-sudo sshd -t
-sudo systemctl restart ssh</code></pre>
-  </div>
-  <div class="note"><strong><code>$USER</code> expands to the account running the block.</strong> If you run it with sudo from another account, edit <code>/etc/ssh/sshd_config.d/99-hardening.conf</code> and set the correct user. A wrong user means SSH will reject your key.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">add the MacBook public key</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>mkdir -p &quot;$HOME/.ssh&quot;
-chmod 700 &quot;$HOME/.ssh&quot;
-read -rp &quot;Paste the MacBook public key: &quot; PUBKEY
-printf &#x27;%s\n&#x27; &quot;$PUBKEY&quot; &gt;&gt; &quot;$HOME/.ssh/authorized_keys&quot;
-chmod 600 &quot;$HOME/.ssh/authorized_keys&quot;</code></pre>
-  </div>
-  <div class="note"><strong>On the MacBook:</strong> run <code>cat ~/.ssh/id_ed25519.pub</code>. If you do not have a key, run <code>ssh-keygen -t ed25519</code> first. Paste the public key, not the private key.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">firewall: tailnet only</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo ufw default deny incoming
-sudo ufw default allow outgoing
-sudo ufw allow in on tailscale0
-sudo ufw enable
-sudo ufw status verbose</code></pre>
-  </div>
-  <div class="note"><strong>UFW allows all traffic on <code>tailscale0</code> and denies incoming on every other interface.</strong> Tailscale ACLs decide which devices can reach the server. Do not port-forward 22, 3389, or 9090 on the router.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">GNOME Remote Desktop</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo apt install -y gnome-remote-desktop
-grdctl status</code></pre>
-  </div>
-  <div class="note"><strong>Enable Remote Login in Settings > System > Remote Desktop.</strong> Set a username and password and leave the port at 3389. The GUI is the reliable path for login-screen access. The documented CLI is <code>grdctl rdp enable</code> and <code>grdctl rdp set-credentials USER PASS</code> for a logged-in session. Use the MacBook Windows App (Microsoft Remote Desktop) to connect to the Tailscale hostname.</div>
-  <div class="note"><strong>SSH is for terminal work and Claude Code. RDP is for GUI apps like ArtCraft and VS Code.</strong> Both travel only over Tailscale.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">print the SSH command for the MacBook</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>echo &quot;ssh $USER@$(tailscale status --json | jq -r &#x27;.Self.DNSName&#x27; | sed &#x27;s/\.$//&#x27;)&quot;</code></pre>
-  </div>
-  <p class="expected">Copy the printed command to the MacBook and run it there. A shell opens without a password prompt. If SSH refuses the key, check <code>AllowUsers</code> and the permissions on <code>~/.ssh</code> and <code>authorized_keys</code>.</p>
-</section>
-
-<section id="s08">
-  <h2><span class="sec-num">08</span>Cockpit web admin</h2>
-  <p class="section-intro">Cockpit gives you a browser dashboard for services, logs, storage, network, and a web terminal. It is reachable only on the tailnet.</p>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">install Cockpit</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo apt install -y cockpit cockpit-storaged cockpit-networkmanager cockpit-packagekit
-sudo systemctl enable --now cockpit.socket</code></pre>
-  </div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">Cockpit status</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>systemctl status cockpit.socket --no-pager</code></pre>
-  </div>
-  <div class="note"><strong>Open <code>https://&lt;tailscale-ip&gt;:9090</code> from the MacBook.</strong> Accept the self-signed certificate. Log in with the Linux user and password. Cockpit is not exposed to the LAN or internet because UFW only allows <code>tailscale0</code>. A trusted certificate through Tailscale Serve is optional and not required.</div>
-  <div class="note"><strong>Cockpit manages services, storage, network, and updates.</strong> Docker stays CLI; the Cockpit terminal works for Docker commands. The AI repo can add its own service units later.</div>
-</section>
-
-<section id="s09">
-  <h2><span class="sec-num">09</span>Desktop apps: browsers, notes, work, and media</h2>
-  <p class="section-intro">Firefox and optional Thunderbird come from Mozilla's official apt repository. Chrome comes from Google's apt repository. Bitwarden and Telegram come from Flathub. Obsidian comes from its official deb. VLC and Syncthing come from apt. Discord comes from its official deb. No snap versions.</p>
-  <div class="note"><strong>Install only what you use weekly.</strong> Every GUI app adds disk and update surface. Obsidian is about 108 MB to download and 347 MB installed. The guide does not install Slack, Zoom, Signal, OBS, Kdenlive, or Steam unless you add them yourself.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">Mozilla signing key</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://packages.mozilla.org/apt/repo-signing-key.gpg -o /tmp/mozilla.gpg
-sudo install -m 0644 /tmp/mozilla.gpg /etc/apt/keyrings/packages.mozilla.org.asc
-gpg --show-keys --with-fingerprint /etc/apt/keyrings/packages.mozilla.org.asc</code></pre>
-  </div>
-  <div class="note"><strong>Expected Mozilla fingerprint:</strong> <code>35BA A0B3 3E9E B396 F59C A838 C0BA 5CE6 DC63 15A3</code>. If it differs, stop and do not install.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">Firefox repository and pin</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo tee /etc/apt/sources.list.d/mozilla.sources &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
-Types: deb
-URIs: https://packages.mozilla.org/apt
-Suites: mozilla
-Components: main
-Signed-By: /etc/apt/keyrings/packages.mozilla.org.asc
-EOF
-sudo tee /etc/apt/preferences.d/mozilla &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
-Package: *
-Pin: origin packages.mozilla.org
-Pin-Priority: 1000
-EOF
-sudo tee /etc/apt/preferences.d/mozilla-ubuntu-pin &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
-Package: firefox thunderbird
-Pin: release o=Ubuntu
-Pin-Priority: -1
-EOF
-sudo apt update
-sudo apt install -y firefox</code></pre>
-  </div>
-  <div class="note"><strong>The Ubuntu <code>firefox</code> package is a snap stub.</strong> The pin gives Mozilla's deb priority 1000 and blocks the Ubuntu stub. The Firefox snap was removed in section 04.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">optional Thunderbird</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo tee /etc/apt/sources.list.d/thunderbird.sources &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
-Types: deb
-URIs: https://packages.mozilla.org/apt
-Suites: thunderbird-deb
-Components: main
-Signed-By: /etc/apt/keyrings/packages.mozilla.org.asc
-EOF
-sudo apt update
-sudo apt install -y thunderbird</code></pre>
-  </div>
-  <div class="note"><strong>Thunderbird is optional.</strong> Use it only if you want a desktop mail client. The Ubuntu package is also a snap stub; the same Mozilla pin blocks it.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">Google Chrome</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://dl.google.com/linux/linux_signing_key.pub -o /tmp/google-chrome.asc
-sudo install -m 0644 /tmp/google-chrome.asc /etc/apt/keyrings/google-chrome.asc
-sudo tee /etc/apt/sources.list.d/google-chrome.sources &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
-Types: deb
-URIs: https://dl.google.com/linux/chrome/deb/
-Suites: stable
-Components: main
-Architectures: amd64
-Signed-By: /etc/apt/keyrings/google-chrome.asc
-EOF
-sudo apt update
-sudo apt install -y google-chrome-stable</code></pre>
-  </div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">Flatpak and Bitwarden</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo apt install -y flatpak xdg-desktop-portal-gnome
-flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-flatpak install --user -y --noninteractive flathub com.bitwarden.desktop</code></pre>
-  </div>
-  <div class="note"><strong>The Bitwarden desktop ID for the dock is <code>com.bitwarden.desktop.desktop</code>.</strong> The Flatpak app ID is <code>com.bitwarden.desktop</code>. Flatpak is also used by ArtCraft in the next section.</div>
-  <div class="note"><strong>Bitwarden and Chrome use different display backends.</strong> Bitwarden's Flatpak runs on X11 (XWayland); Chrome 159 runs native Wayland. On some GNOME releases, copy in Bitwarden and paste in Chrome fails across that boundary. Two fixes: install the Bitwarden extension in Chrome (recommended, because it also autofills; extension ID <code>nngceckbapebfimnlniiiahkandclblb</code>), or pin Chrome to X11 with the next block. Also check the Bitwarden setting that clears the clipboard after a timeout.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">optional: pin Chrome to X11</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>mkdir -p &quot;$HOME/.local/share/applications&quot;
-sed &#x27;s|^Exec=/usr/bin/google-chrome-stable|Exec=/usr/bin/google-chrome-stable --ozone-platform=x11|&#x27; /usr/share/applications/google-chrome.desktop &gt; &quot;$HOME/.local/share/applications/google-chrome.desktop&quot;
-update-desktop-database &quot;$HOME/.local/share/applications&quot; 2&gt;/dev/null || true</code></pre>
-  </div>
-  <div class="note"><strong>Close Chrome completely, then reopen it from the dock.</strong> Both apps then share the X11 clipboard. To undo, delete <code>~/.local/share/applications/google-chrome.desktop</code> and reopen Chrome. This is a workaround; once the clipboard bridge works for you, remove the override.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">Discord</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>curl -fL &#x27;https://discord.com/api/download?platform=linux&amp;format=deb&#x27; -o /tmp/discord.deb
-sudo apt install -y /tmp/discord.deb</code></pre>
-  </div>
-  <div class="note"><strong>Discord's deb is a bootstrapper.</strong> It installs into your home directory and updates itself. It is not managed by apt after the first install.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">Obsidian official deb</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>OBSIDIAN_JSON=$(curl -fsSL https://api.github.com/repos/obsidianmd/obsidian-releases/releases/latest)
-OBSIDIAN_DEB=$(printf &#x27;%s&#x27; &quot;$OBSIDIAN_JSON&quot; | jq -r &#x27;.assets[] | select(.name | endswith(&quot;_amd64.deb&quot;)) | .browser_download_url&#x27; | head -n 1)
-OBSIDIAN_SHA=$(printf &#x27;%s&#x27; &quot;$OBSIDIAN_JSON&quot; | jq -r &#x27;.assets[] | select(.name | endswith(&quot;_amd64.deb&quot;)) | .digest&#x27; | head -n 1 | sed &#x27;s/^sha256://&#x27;)
-curl -fL &quot;$OBSIDIAN_DEB&quot; -o /tmp/obsidian.deb
-echo &quot;$OBSIDIAN_SHA  /tmp/obsidian.deb&quot; | sha256sum -c -
-sudo apt install -y /tmp/obsidian.deb</code></pre>
-  </div>
-  <div class="note"><strong>This is Obsidian's official vendor deb.</strong> It installs <code>/opt/Obsidian</code>, <code>/usr/bin/obsidian</code>, <code>obsidian-cli</code>, and the desktop ID <code>md.obsidian.Obsidian.desktop</code>. The block reads the latest release, downloads it, and verifies the SHA256 digest published by GitHub before apt installs it. There is no Obsidian apt repository, so re-run this block to update.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">Syncthing for the Obsidian vault</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo apt install -y syncthing
-sudo systemctl enable --now syncthing@$USER.service</code></pre>
-  </div>
-  <div class="note"><strong>Syncthing runs as your user at boot.</strong> Open <code>http://127.0.0.1:8384</code> on the room PC, set a GUI username and password, add the Obsidian vault folder, and add the MacBook device. The service is not exposed to the LAN. The next block exposes only the GUI on the tailnet.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">Syncthing GUI over Tailscale</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo tailscale serve --bg http://127.0.0.1:8384
-sudo tailscale serve status</code></pre>
-  </div>
-  <div class="note"><strong>The GUI is now tailnet-only.</strong> This block needs the Tailscale login from section 07; if it says the node is not logged in, finish <code>sudo tailscale up</code> first. Open the printed HTTPS URL from the MacBook. On the MacBook, install Syncthing, add the room PC device ID, and accept the shared vault. Use the Tailscale IP as the device address if local discovery does not find it. Do not edit the same note on both machines at once; Syncthing creates conflict files.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">Telegram</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>flatpak install --user -y --noninteractive flathub org.telegram.desktop</code></pre>
-  </div>
-  <div class="note"><strong>Telegram is the official Flatpak.</strong> Desktop ID <code>org.telegram.desktop.desktop</code>. It updates with <code>flatpak update</code>.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">VLC</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo apt install -y vlc</code></pre>
-  </div>
-  <div class="note"><strong>VLC comes from the Ubuntu archive.</strong> Desktop ID <code>vlc.desktop</code>. It updates with apt.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">verify desktop apps</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>for c in firefox google-chrome discord obsidian syncthing vlc; do
-  command -v &quot;$c&quot; || echo &quot;MISSING $c&quot;
-done
-flatpak list --app | grep -iE &#x27;bitwarden|telegram&#x27; || true</code></pre>
-  </div>
-</section>
-
 <section id="s10">
-  <h2><span class="sec-num">10</span>ArtCraft office defaults</h2>
-  <p class="section-intro">ArtCraft's office apps are Flatpak OCI apps: PdfCraft, WordCraft, DeckCraft, and GridCraft. They become the default handlers for PDF and Office formats. LibreOffice remains installed as the fallback. The native ArtCraft <code>.deb</code> is a different product (AI image and video), so it is not used here.</p>
-  <div class="note"><strong>Install the LibreOffice fallback first.</strong> A minimal Ubuntu install may not include it, and the revert block later assumes its desktop files exist.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">LibreOffice fallback</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo apt install -y libreoffice-writer libreoffice-calc libreoffice-impress</code></pre>
-  </div>
-  <div class="note"><strong>ArtCraft office is early alpha.</strong> PdfCraft was early alpha and the other three were in development when the repo notes were checked on 2026-12-09. Keep backups of important files and keep LibreOffice installed. The last block in this section restores the stock handlers in one paste.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">install the ArtCraft office apps</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-flatpak remote-add --user --if-not-exists artcraft-oci https://getartcraft.com/artcraft-oci.flatpakrepo
-flatpak install --user -y --noninteractive artcraft-oci ai.storyteller.pdfcraft ai.storyteller.wordcraft ai.storyteller.deckcraft ai.storyteller.gridcraft</code></pre>
-  </div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">make ArtCraft the defaults</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>xdg-mime default ai.storyteller.pdfcraft.desktop application/pdf
-xdg-mime default ai.storyteller.wordcraft.desktop application/vnd.openxmlformats-officedocument.wordprocessingml.document
-xdg-mime default ai.storyteller.wordcraft.desktop application/msword
-xdg-mime default ai.storyteller.deckcraft.desktop application/vnd.openxmlformats-officedocument.presentationml.presentation
-xdg-mime default ai.storyteller.deckcraft.desktop application/vnd.ms-powerpoint
-xdg-mime default ai.storyteller.gridcraft.desktop application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
-xdg-mime default ai.storyteller.gridcraft.desktop application/vnd.ms-excel
-xdg-mime default ai.storyteller.gridcraft.desktop text/csv</code></pre>
-  </div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">check the defaults</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>for m in application/pdf application/vnd.openxmlformats-officedocument.wordprocessingml.document application/vnd.openxmlformats-officedocument.presentationml.presentation application/vnd.openxmlformats-officedocument.spreadsheetml.sheet text/csv; do
-  printf &#x27;%s -&gt; &#x27; &quot;$m&quot;
-  xdg-mime query default &quot;$m&quot;
-done</code></pre>
-  </div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">revert to stock and LibreOffice</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>xdg-mime default org.gnome.Papers.desktop application/pdf
-xdg-mime default libreoffice-writer.desktop application/vnd.openxmlformats-officedocument.wordprocessingml.document
-xdg-mime default libreoffice-writer.desktop application/msword
-xdg-mime default libreoffice-impress.desktop application/vnd.openxmlformats-officedocument.presentationml.presentation
-xdg-mime default libreoffice-impress.desktop application/vnd.ms-powerpoint
-xdg-mime default libreoffice-calc.desktop application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
-xdg-mime default libreoffice-calc.desktop application/vnd.ms-excel
-xdg-mime default libreoffice-calc.desktop text/csv</code></pre>
-  </div>
-  <div class="note"><strong>LibreOffice is part of the Ubuntu desktop.</strong> The LibreOffice fallback block above installs it if it is missing. The revert block sets Papers for PDF and LibreOffice for Office formats.</div>
-</section>
-
-<section id="s11">
-  <h2><span class="sec-num">11</span>Developer base: Git, GitHub CLI, Git LFS</h2>
+  <h2><span class="sec-num">10</span>Developer base: Git, GitHub CLI, Git LFS</h2>
   <p class="section-intro">Install the source-control tools Claude Code will use. The GitHub CLI from Ubuntu is 2.46, which is enough for login, key upload, and repository work. No extra repository is needed.</p>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">install</span><button class="copy-btn" type="button">Copy</button></div>
@@ -815,8 +761,8 @@ gh --version</code></pre>
   <p class="expected">Git and Git LFS print versions. The GitHub CLI prints 2.46 or newer.</p>
 </section>
 
-<section id="s12">
-  <h2><span class="sec-num">12</span>Git and GitHub identity, keys, signing</h2>
+<section id="s11">
+  <h2><span class="sec-num">11</span>Git and GitHub identity, keys, signing</h2>
   <p class="section-intro">Set your identity, create an SSH key for GitHub, enable SSH commit signing, and authenticate the GitHub CLI. This is the foundation Claude Code inherits. Do this before the Claude Code section.</p>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">identity and defaults</span><button class="copy-btn" type="button">Copy</button></div>
@@ -833,9 +779,13 @@ git config --global core.editor nano</code></pre>
   </div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">SSH key for GitHub</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>ssh-keygen -t ed25519 -C &quot;$(git config --global user.email)&quot; -f &quot;$HOME/.ssh/id_ed25519&quot;</code></pre>
+    <pre><code>if [ -f &quot;$HOME/.ssh/id_ed25519&quot; ]; then
+  echo &quot;SSH key already exists: $HOME/.ssh/id_ed25519&quot;
+else
+  ssh-keygen -t ed25519 -C &quot;$(git config --global user.email)&quot; -f &quot;$HOME/.ssh/id_ed25519&quot;
+fi</code></pre>
   </div>
-  <div class="note"><strong>Use a passphrase.</strong> This key is for GitHub, separate from the MacBook key that logs into this server. Do not reuse the MacBook key unless you have a reason.</div>
+  <div class="note"><strong>Use a passphrase.</strong> This key is for GitHub, separate from the MacBook key that logs into this server. Do not reuse the MacBook key unless you have a reason. The existence guard makes the block safe to re-run without overwriting an existing key.</div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">start the agent and add the key</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>eval &quot;$(ssh-agent -s)&quot;
@@ -847,14 +797,22 @@ ssh-add &quot;$HOME/.ssh/id_ed25519&quot;</code></pre>
     <pre><code>git config --global gpg.format ssh
 git config --global user.signingkey &quot;$HOME/.ssh/id_ed25519.pub&quot;
 git config --global commit.gpgsign true
-git config --global tag.gpgsign true</code></pre>
+git config --global tag.gpgsign true
+printf &#x27;%s %s\n&#x27; &quot;$(git config --global user.email)&quot; &quot;$(cat &quot;$HOME/.ssh/id_ed25519.pub&quot;)&quot; &gt; &quot;$HOME/.ssh/allowed_signers&quot;
+git config --global gpg.ssh.allowedSignersFile &quot;$HOME/.ssh/allowed_signers&quot;</code></pre>
   </div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">GitHub login</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>gh auth login --git-protocol ssh --web
+    <pre><code>gh auth login --git-protocol ssh --web --scopes &quot;admin:public_key,admin:ssh_signing_key&quot;
 gh auth setup-git</code></pre>
   </div>
   <div class="note"><strong>Follow the browser prompt.</strong> If the browser does not open on the server, copy the printed URL to the MacBook. The GitHub CLI stores its token in the system keyring, not in your shell profile.</div>
+  <div class="note"><strong>If you already logged in without the two scopes, run the refresh block below before the upload block.</strong> The upload needs <code>admin:public_key</code> for the authentication key and <code>admin:ssh_signing_key</code> for the signing key.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">refresh GitHub scopes (only if needed)</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>gh auth refresh -h github.com -s admin:public_key,admin:ssh_signing_key</code></pre>
+  </div>
+
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">upload the key for auth and signing</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>gh ssh-key add &quot;$HOME/.ssh/id_ed25519.pub&quot; --type authentication --title &quot;$(hostname) auth&quot;
@@ -869,8 +827,8 @@ git config --global --list</code></pre>
   <p class="expected">GitHub says you authenticated successfully but does not provide shell access. That is the expected result. Commit signing is enabled when <code>commit.gpgsign</code> is true.</p>
 </section>
 
-<section id="s13">
-  <h2><span class="sec-num">13</span>Node, uv, VS Code, and Claude Code</h2>
+<section id="s12">
+  <h2><span class="sec-num">12</span>Node, uv, VS Code, and Claude Code</h2>
   <p class="section-intro">Node is for JavaScript projects and MCP servers. <code>uv</code> is the modern Python environment manager. VS Code comes from Microsoft's apt repository. Claude Code comes from Anthropic's official apt repository, so it updates with apt and does not need Node.</p>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">Node 22 and npm</span><button class="copy-btn" type="button">Copy</button></div>
@@ -941,41 +899,162 @@ sudo apt install -y claude-code</code></pre>
 claude --version
 claude doctor</code></pre>
   </div>
-  <div class="note"><strong>Run <code>claude</code> once to sign in.</strong> The CLI prints a browser URL. Open it on the MacBook if the server has no browser session. Do not put <code>ANTHROPIC_API_KEY</code> in <code>.bashrc</code>. The VS Code extension bundles its own Claude Code for the chat panel; the CLI is for terminal work and automation.</div>
+  <div class="note"><strong>Run <code>claude</code> once to sign in if you use Anthropic.</strong> The CLI prints a browser URL. Open it on the MacBook if the server has no browser session. If you use the DeepSeek endpoint in the next section, skip the Anthropic sign-in and set the environment file instead. Do not put an API key directly in <code>.bashrc</code>; the agent section uses a 600-permission file. The VS Code extension bundles its own Claude Code for the chat panel; the CLI is for terminal work and automation.</div>
+</section>
+
+<section id="s13">
+  <h2><span class="sec-num">13</span>Agent mode: Claude Code with DeepSeek (optional)</h2>
+  <p class="section-intro">This optional section points Claude Code at the DeepSeek Anthropic-compatible endpoint. Use it for the mechanical blocks that are left: remote access, server extras, security, and the final checks. The guide stays the source of truth. The agent proposes commands, you approve them, and the HTML still works if the API is down.</p>
+  <div class="note"><strong>This is optional.</strong> Skip it if you want to paste every block yourself. The rest of the guide does not depend on it.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">DeepSeek environment</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>mkdir -p &quot;$HOME/.config/claude-code&quot;
+tee &quot;$HOME/.config/claude-code/deepseek.env&quot; &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
+export ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic
+export ANTHROPIC_AUTH_TOKEN=&quot;PASTE_YOUR_DEEPSEEK_API_KEY_HERE&quot;
+export ANTHROPIC_MODEL=&quot;deepseek-flash[1m]&quot;
+export ANTHROPIC_DEFAULT_OPUS_MODEL=&quot;deepseek-flash[1m]&quot;
+export ANTHROPIC_DEFAULT_SONNET_MODEL=&quot;deepseek-flash[1m]&quot;
+export ANTHROPIC_DEFAULT_HAIKU_MODEL=&quot;deepseek-flash&quot;
+export CLAUDE_CODE_SUBAGENT_MODEL=&quot;deepseek-flash&quot;
+export CLAUDE_CODE_EFFORT_LEVEL=&quot;max&quot;
+export CLAUDE_CODE_AUTO_COMPACT_WINDOW=&quot;786432&quot;
+EOF
+chmod 600 &quot;$HOME/.config/claude-code/deepseek.env&quot;
+grep -q &#x27;claude-code/deepseek.env&#x27; &quot;$HOME/.bashrc&quot; || printf &#x27;%s\n&#x27; &#x27;source &quot;$HOME/.config/claude-code/deepseek.env&quot;&#x27; &gt;&gt; &quot;$HOME/.bashrc&quot;</code></pre>
+  </div>
+  <div class="note"><strong>Replace the placeholder with your DeepSeek API key.</strong> Run <code>nano ~/.config/claude-code/deepseek.env</code>, paste the real key, and save. The file is mode 600. Never commit it, paste it into the agent, or put it in this HTML. The repository is public.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">load and verify DeepSeek</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>source &quot;$HOME/.config/claude-code/deepseek.env&quot;
+claude --version
+claude doctor</code></pre>
+  </div>
+  <div class="note"><strong>Open a new terminal or run <code>source ~/.config/claude-code/deepseek.env</code> before starting Claude Code.</strong> The login section above is for Anthropic accounts. With the DeepSeek endpoint, the environment file replaces that login.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">agent prompt</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>Read ubuntu-setup.html. Start at section 14 and execute it top to bottom, one command block at a time. Show me the exact command before you run it. Wait for my approval before every sudo command. After each block, run the block&#x27;s verification and report the result. If a block fails, stop and explain the error. Do not invent commands and do not edit the guide.</code></pre>
+  </div>
+  <div class="note"><strong>Run <code>claude</code> in the folder that contains <code>ubuntu-setup.html</code>, or change the path in the prompt.</strong> The agent reads the file from disk. No network fetch is needed.</div>
+  <div class="note"><strong>The guide stays the source of truth. The agent proposes, you approve.</strong> Never let the agent run unattended root, change encryption, repartition, or edit system files outside the guide. Do not paste passwords, LUKS keys, or API keys into the chat. DeepSeek sees the terminal output you share.</div>
+  <div class="note"><strong>You can lay back for the repetitive server blocks.</strong> Approve sudo, firewall, SSH, RDP, and disk changes yourself. If the API or network fails, the HTML still works offline. Keep the phone or pendrive copy.</div>
 </section>
 
 <section id="s14">
-  <h2><span class="sec-num">14</span>GNOME server defaults</h2>
-  <p class="section-intro">Keep the stock Ubuntu look. No theme, no icon pack, no wallpaper change. Set dark mode, JetBrains Mono, a curated dock, and stop the machine from suspending. A home server must stay awake.</p>
+  <h2><span class="sec-num">14</span>Remote access: Tailscale, SSH, RDP, UFW</h2>
+  <p class="section-intro">Tailscale is the private network for the room PC. It is simpler than Twingate for one personal server: free personal plan, official apt repo, MagicDNS, and ACLs. The guide keeps SSH, RDP, and Cockpit off the LAN and internet. UFW allows incoming traffic only on the Tailscale interface. Nothing is port-forwarded on the router.</p>
+  <div class="note"><strong>This section deliberately installs OpenSSH.</strong> It is the one exception to the older no-SSH rule. VS Code Remote SSH and Claude Code expect a standard SSH server. OpenSSH is restricted to the Tailscale interface and uses keys only. No password login, no root login, no port 22 on the LAN or internet.</div>
   <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">dark mode and terminal font</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>gsettings set org.gnome.desktop.interface color-scheme &#x27;prefer-dark&#x27;
-gsettings set org.gnome.desktop.interface monospace-font-name &#x27;JetBrains Mono 11&#x27;
-gsettings set org.gnome.Ptyxis use-system-font false
-gsettings set org.gnome.Ptyxis font-name &#x27;JetBrains Mono 11&#x27;</code></pre>
+    <div class="cmd-head"><span class="cmd-label">Tailscale key and repository</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/resolute.noarmor.gpg -o /tmp/tailscale.gpg
+sudo install -m 0644 /tmp/tailscale.gpg /etc/apt/keyrings/tailscale-archive-keyring.gpg
+sudo tee /etc/apt/sources.list.d/tailscale.sources &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
+Types: deb
+URIs: https://pkgs.tailscale.com/stable/ubuntu
+Suites: resolute
+Components: main
+Signed-By: /etc/apt/keyrings/tailscale-archive-keyring.gpg
+EOF
+sudo apt update
+sudo apt install -y tailscale</code></pre>
   </div>
-  <div class="note"><strong>If the Ptyxis keys fail, open Ptyxis once and rerun the last two lines.</strong> Ptyxis creates its profile on first launch. The wallpaper is not touched.</div>
   <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">dock favorites</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>gsettings set org.gnome.shell favorite-apps &quot;[&#x27;firefox.desktop&#x27;, &#x27;google-chrome.desktop&#x27;, &#x27;md.obsidian.Obsidian.desktop&#x27;, &#x27;org.gnome.Ptyxis.desktop&#x27;, &#x27;org.gnome.Nautilus.desktop&#x27;, &#x27;com.microsoft.VSCode.desktop&#x27;, &#x27;ai.storyteller.pdfcraft.desktop&#x27;, &#x27;com.bitwarden.desktop.desktop&#x27;, &#x27;org.telegram.desktop.desktop&#x27;, &#x27;discord.desktop&#x27;, &#x27;vlc.desktop&#x27;]&quot;</code></pre>
+    <div class="cmd-head"><span class="cmd-label">join the tailnet</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo tailscale up</code></pre>
   </div>
-  <div class="note"><strong>If an app is not installed, its dock item is blank.</strong> Remove that desktop ID from the list or install the app. The IDs are the desktop files, not the package names.</div>
+  <div class="note"><strong>It prints a URL.</strong> Open it on the MacBook, sign in, and approve the room PC. Install Tailscale on the MacBook and use the same tailnet. The free personal plan is enough.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Tailscale status</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>tailscale status
+tailscale ip -4</code></pre>
+  </div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">OpenSSH server</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo apt install -y openssh-server</code></pre>
+  </div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">SSH hardening</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo tee /etc/ssh/sshd_config.d/99-hardening.conf &gt;/dev/null &lt;&lt;EOF
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+PubkeyAuthentication yes
+AllowUsers $USER
+EOF
+sudo sshd -t
+sudo systemctl restart ssh</code></pre>
+  </div>
+  <div class="note"><strong><code>$USER</code> expands to the account running the block.</strong> If you run it with sudo from another account, edit <code>/etc/ssh/sshd_config.d/99-hardening.conf</code> and set the correct user. A wrong user means SSH will reject your key.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">add the MacBook public key</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>mkdir -p &quot;$HOME/.ssh&quot;
+chmod 700 &quot;$HOME/.ssh&quot;
+read -rp &quot;Paste the MacBook public key: &quot; PUBKEY
+printf &#x27;%s\n&#x27; &quot;$PUBKEY&quot; &gt;&gt; &quot;$HOME/.ssh/authorized_keys&quot;
+chmod 600 &quot;$HOME/.ssh/authorized_keys&quot;</code></pre>
+  </div>
+  <div class="note"><strong>On the MacBook:</strong> run <code>cat ~/.ssh/id_ed25519.pub</code>. If you do not have a key, run <code>ssh-keygen -t ed25519</code> first. Paste the public key, not the private key.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">firewall: tailnet only</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow in on tailscale0
+sudo ufw --force enable
+sudo ufw status verbose</code></pre>
+  </div>
+  <div class="note"><strong>UFW allows all traffic on <code>tailscale0</code> and denies incoming on every other interface.</strong> Tailscale ACLs decide which devices can reach the server. Do not port-forward 22, 3389, or 9090 on the router. The <code>--force</code> flag skips the interactive SSH warning.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">GNOME Remote Desktop</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo apt install -y gnome-remote-desktop
+grdctl status</code></pre>
+  </div>
+  <div class="note"><strong>Enable Remote Login in Settings > System > Remote Desktop.</strong> Set a username and password and leave the port at 3389. The GUI is the reliable path for login-screen access. The documented CLI is <code>grdctl rdp enable</code> and <code>grdctl rdp set-credentials USER PASS</code> for a logged-in session. Use the MacBook Windows App (Microsoft Remote Desktop) to connect to the Tailscale hostname.</div>
+  <div class="note"><strong>SSH is for terminal work and Claude Code. RDP is for GUI apps like ArtCraft and VS Code.</strong> Both travel only over Tailscale.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">print the SSH command for the MacBook</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>echo &quot;ssh $USER@$(tailscale status --json | jq -r &#x27;.Self.DNSName&#x27; | sed &#x27;s/\.$//&#x27;)&quot;</code></pre>
+  </div>
+  <p class="expected">Copy the printed command to the MacBook and run it there. A shell opens without a password prompt. If SSH refuses the key, check <code>AllowUsers</code> and the permissions on <code>~/.ssh</code> and <code>authorized_keys</code>.</p>
+</section>
+
+<section id="s15">
+  <h2><span class="sec-num">15</span>Cockpit web admin</h2>
+  <p class="section-intro">Cockpit gives you a browser dashboard for services, logs, storage, network, and a web terminal. It is reachable only on the tailnet.</p>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">install Cockpit</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo apt install -y cockpit cockpit-storaged cockpit-networkmanager cockpit-packagekit
+sudo systemctl enable --now cockpit.socket</code></pre>
+  </div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Cockpit status</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>systemctl status cockpit.socket --no-pager</code></pre>
+  </div>
+  <div class="note"><strong>Open <code>https://&lt;tailscale-ip&gt;:9090</code> from the MacBook.</strong> Accept the self-signed certificate. Log in with the Linux user and password. Cockpit is not exposed to the LAN or internet because UFW only allows <code>tailscale0</code>. A trusted certificate through Tailscale Serve is optional and not required.</div>
+  <div class="note"><strong>Cockpit manages services, storage, network, and updates.</strong> Docker stays CLI; the Cockpit terminal works for Docker commands. The AI repo can add its own service units later.</div>
+</section>
+
+<section id="s16">
+  <h2><span class="sec-num">16</span>Server extras: Syncthing GUI and sleep</h2>
+  <p class="section-intro">These blocks are only for the home-server role. Run the Syncthing GUI block after the Tailscale login in section 14 and after you set a Syncthing GUI username and password. The sleep mask keeps the server awake.</p>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Syncthing GUI over Tailscale</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo tailscale serve --bg http://127.0.0.1:8384
+sudo tailscale serve status</code></pre>
+  </div>
+  <div class="note"><strong>The GUI is now tailnet-only.</strong> This block needs the Tailscale login from section 14; if it says the node is not logged in, finish <code>sudo tailscale up</code> first. Set the Syncthing GUI username and password before running this block. Open the printed HTTPS URL from the device. On the MacBook, install Syncthing, add the room PC device ID, and accept the shared vault. Use the Tailscale IP as the device address if local discovery does not find it. Do not edit the same note on both machines at once; Syncthing creates conflict files.</div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">keep the server awake</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type &#x27;nothing&#x27;
 sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target</code></pre>
   </div>
   <div class="note"><strong>This is deliberate for a home server.</strong> The screen may still blank, but SSH, RDP, and Cockpit keep working. To allow suspend again, run <code>sudo systemctl unmask sleep.target suspend.target hibernate.target hybrid-sleep.target</code> and restore the power setting.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">default browser</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>xdg-settings set default-web-browser google-chrome.desktop</code></pre>
-  </div>
-  <p class="expected">The stock Yaru theme and wallpaper are unchanged. The terminal uses JetBrains Mono. The dock shows the apps you installed. The machine does not suspend on AC power.</p>
+  <p class="expected">The Syncthing GUI is reachable only on the tailnet, and the machine does not suspend on AC power.</p>
 </section>
 
-<section id="s15">
-  <h2><span class="sec-num">15</span>Security, updates, and telemetry</h2>
-  <p class="section-intro">UFW is already enabled in section 07. This section enables automatic security updates, removes Ubuntu telemetry, and checks AppArmor and the listening ports.</p>
+<section id="s17">
+  <h2><span class="sec-num">17</span>Security, updates, and telemetry</h2>
+  <p class="section-intro">UFW is already enabled in section 14. This section enables automatic security updates, removes Ubuntu telemetry, and checks AppArmor and the listening ports.</p>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">automatic security updates</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>sudo tee /etc/apt/apt.conf.d/20auto-upgrades &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
@@ -986,7 +1065,7 @@ sudo systemctl enable --now unattended-upgrades
 systemctl status unattended-upgrades --no-pager</code></pre>
   </div>
   <div class="note"><strong>Security updates are automatic. Reboots are not.</strong> Kernel and driver updates may require a reboot. Pick a monthly reboot window, or reboot when convenient. The guide never forces it.</div>
-  <div class="note"><strong>unattended-upgrades covers Ubuntu security origins, not every vendor repo.</strong> Docker, Tailscale, Claude Code, VS Code, Chrome, and Mozilla update with the section 17 block. Run it monthly, or add a systemd timer if you want it automatic.</div>
+  <div class="note"><strong>unattended-upgrades covers Ubuntu security origins, not every vendor repo.</strong> Docker, Tailscale, Claude Code, VS Code, Chrome, and Mozilla update with the section 19 block. Run it monthly, or add a systemd timer if you want it automatic.</div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">remove Ubuntu telemetry</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>sudo apt purge -y ubuntu-report ubuntu-insights whoopsie 2&gt;/dev/null || true
@@ -1007,8 +1086,8 @@ sudo ss -tlnp | grep -E &#x27;:22|:3389|:9090&#x27; || true</code></pre>
   <div class="note"><strong>Ubuntu Pro is free for personal use.</strong> <code>pro attach</code> adds ESM-Apps for universe packages and Livepatch. Livepatch is snap-delivered, so it is unavailable after section 04. ESM-Apps still works. Attach only if you want the extra coverage. It is not required.</div>
 </section>
 
-<section id="s16">
-  <h2><span class="sec-num">16</span>Backups with restic (optional)</h2>
+<section id="s18">
+  <h2><span class="sec-num">18</span>Backups with restic (optional)</h2>
   <p class="section-intro">Timeshift is system rollback, not a data backup. Restic makes encrypted, deduplicated backups. This section is optional and needs an external disk. If you do not have one, skip it and do not call a snapshot a backup.</p>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">install restic</span><button class="copy-btn" type="button">Copy</button></div>
@@ -1030,8 +1109,8 @@ restic --repo &quot;$RESTIC_REPO/restic&quot; backup &quot;$HOME/projects&quot; 
   <div class="note"><strong>Adjust the paths.</strong> Add <code>--exclude</code> for caches and <code>node_modules</code>. Test a restore with <code>restic restore latest --target /tmp/restore-test</code>. A backup you have not restored is only a hope.</div>
 </section>
 
-<section id="s17">
-  <h2><span class="sec-num">17</span>Cleanup, final check, and update all</h2>
+<section id="s19">
+  <h2><span class="sec-num">19</span>Cleanup, final check, and update all</h2>
   <p class="section-intro">Finish with cleanup, a package snapshot, a full acceptance check, and one update block you can re-run later. Read the autoremove list before confirming. It should not mention the desktop or GNOME.</p>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">cleanup</span><button class="copy-btn" type="button">Copy</button></div>
@@ -1095,7 +1174,7 @@ sudo fwupdmgr get-updates 2&gt;/dev/null || true</code></pre>
   </table>
   <p class="expected">If every row passes, the room PC is ready. Re-copy <code>ubuntu-setup.html</code> to the pendrive the next time the guide changes. The AI stack stays in the separate repository.</p>
 </section>
-</main>
+</main></main>
 
 <footer class="site-footer">
   <div class="shell footer-row">

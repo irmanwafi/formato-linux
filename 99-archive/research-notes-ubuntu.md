@@ -8,6 +8,7 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 - Default terminal is Ptyxis. Default document viewer is Papers, image viewer Loupe, system monitor Resources. Kernel 7.0. The 26.04 family also moves Rust-based sudo and coreutils into the base. Day-to-day commands work, but scripts that parse exact human output should be tested.
 - `snapd` is 2.76+ubuntu26.04.3 on amd64. It is a Recommends, not a Depends, of `ubuntu-desktop` and `ubuntu-desktop-minimal`. On a Classic install it can be removed. On TPM-backed FDE the install is Hybrid Classic and snapd is mandatory.
 - TPM FDE detection: the system boots a `pc-kernel` snap. `snap list pc-kernel` returns it. Snapcraft says snapd "should not be removed" on Hybrid Classic. Do not purge on that path.
+- Install a non-snap browser before purging snapd. The Firefox snap is the browser that opens this HTML; the guide installs Chrome in section 03, then the snap removal block stops if `google-chrome-stable` is missing.
 - This guide targets a Classic install with a LUKS passphrase. The user confirmed that install choice and that Ubuntu is already running on the GTX 1660 Super room PC.
 
 ## Apt source conventions
@@ -28,8 +29,8 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 | ArtCraft native deb | The `artcraft-0.41.1-linux-x86_64.deb` on GitHub is package `art-craft`, described as "AI image and video creation", depends on `libwebkit2gtk-4.1-0` and `libgtk-3-0`, and installs `ArtCraft.desktop` and `/usr/bin/artcraft`. It is not the office suite. Do not substitute it. |
 | VS Code | Microsoft apt suite `stable`, component `main`, package `code`, key `https://packages.microsoft.com/keys/microsoft.asc`. Extension `anthropic.claude-code`. |
 | Claude Code | Anthropic apt repo `https://downloads.claude.ai/claude-code/apt/stable`, suite `stable`, component `main`, package `claude-code`. Key fingerprint `31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE`. Apt installs do not auto-update; use `apt upgrade`. No Node requirement. |
-| Node | Ubuntu 26.04 ships `nodejs` 22.22.1+dfsg. `npm` is a separate package. Do not use `sudo npm install -g`. `nodejs` depends on `node-corepack`; `sudo corepack enable` and `corepack prepare pnpm@latest --activate` provide pnpm. Projects should pin pnpm in `packageManager`. |
-| GitHub CLI | Ubuntu universe package `gh` 2.46.0-4. `gh ssh-key add` supports `--type authentication` and `--type signing`. |
+| Node | Ubuntu 26.04 ships `nodejs` 22.22.1+dfsg. `npm` is a separate package. Do not use `sudo npm install -g`. `nodejs` depends on `node-corepack` 0.24.0; `sudo corepack enable` and `corepack prepare pnpm@10 --activate` provide pnpm. `pnpm@latest` resolves to pnpm 12, whose `.mjs` layout Corepack 0.24 cannot run; it fails with `Cannot find module .../bin/pnpm.cjs`. Projects should pin pnpm in `packageManager`. |
+| GitHub CLI | Ubuntu universe package `gh` 2.46.0-4. `gh ssh-key add` supports `--type authentication` and `--type signing`. Uploading keys needs the `admin:public_key` (authentication) and `admin:ssh_signing_key` (signing) scopes. The default login token omits them; use `gh auth login --scopes "admin:public_key,admin:ssh_signing_key"` or `gh auth refresh -h github.com -s admin:public_key,admin:ssh_signing_key`. |
 | uv | Not packaged in Ubuntu 26.04. Official installer `https://astral.sh/uv/install.sh` returns HTTP 200. It installs `uv` and `uvx` into `~/.local/bin`. |
 | Ptyxis | Desktop file `org.gnome.Ptyxis.desktop`. Font keys are `org.gnome.Ptyxis use-system-font` and `org.gnome.Ptyxis font-name`. Open Ptyxis once if the keys are missing. |
 | Papers | Desktop file `org.gnome.Papers.desktop`. Used in the ArtCraft revert block. |
@@ -37,7 +38,7 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 ## Personal apps and notes
 
 - Obsidian official vendor deb: GitHub repo `obsidianmd/obsidian-releases`, latest checked `v1.15.1`, asset `obsidian_1.15.1_amd64.deb`, 107,976,848 bytes. Package `obsidian`, installed size about 347 MB, desktop ID `md.obsidian.Obsidian.desktop`, binaries under `/opt/Obsidian`, `/usr/bin/obsidian`, and `/opt/Obsidian/obsidian-cli`. The deb postinst installs an AppArmor profile on Ubuntu 24+. There is no Obsidian apt repository. The guide resolves the latest release with the GitHub API and verifies the published SHA256 digest before `apt install`. Re-run the block to update.
-- Syncthing: Ubuntu package `syncthing` 1.29.5~ds1-3. System unit `/usr/lib/systemd/system/syncthing@.service` and user unit `/usr/lib/systemd/user/syncthing.service`. The guide enables `syncthing@$USER.service` and exposes the GUI on `127.0.0.1:8384` with `sudo tailscale serve --bg http://127.0.0.1:8384`. The GUI is tailnet-only. The MacBook needs Syncthing and the room PC device ID. Conflict files are possible.
+- Syncthing: Ubuntu package `syncthing` 1.29.5~ds1-3. System unit `/usr/lib/systemd/system/syncthing@.service` and user unit `/usr/lib/systemd/user/syncthing.service`. The guide enables `syncthing@$USER.service` and exposes the GUI on `127.0.0.1:8384` with `sudo tailscale serve --bg http://127.0.0.1:8384`. Set a GUI username and password before serve; the default GUI has no authentication. The GUI is tailnet-only. The MacBook needs Syncthing and the room PC device ID. Conflict files are possible.
 - Telegram: Flathub `org.telegram.desktop`, desktop ID `org.telegram.desktop.desktop`.
 - VLC: apt `vlc`, desktop ID `vlc.desktop`.
 - VS Code and Bitwarden were already in the guide. VS Code is in the dev section, Bitwarden is in the desktop apps section.
@@ -47,6 +48,7 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 
 - Tailscale is the chosen private network. It is simpler than Twingate for one personal server: free personal plan, official apt repo, MagicDNS, and ACLs. The vendor repo is `https://pkgs.tailscale.com/stable/ubuntu`, suite `resolute`, component `main`, key `https://pkgs.tailscale.com/stable/ubuntu/resolute.noarmor.gpg`. The vendor list points at `/usr/share/keyrings/tailscale-archive-keyring.gpg`; the guide uses `/etc/apt/keyrings/tailscale-archive-keyring.gpg` and the same `Signed-By` path.
 - OpenSSH is a deliberate exception to the repo's no-SSH rule because the target is a home server and the user chose remote access. It is restricted to `tailscale0` by UFW, key-only, no root login, no password login. Nothing is port-forwarded.
+- UFW is enabled with `ufw --force enable`. The `--force` flag skips the interactive SSH warning that otherwise blocks a pasted block. The rules are default deny incoming, allow outgoing, and allow all on `tailscale0`.
 - GNOME Remote Desktop is installed from apt. The man page documents `grdctl rdp enable`, `grdctl rdp set-credentials USERNAME PASSWORD`, and `grdctl status`. It does not document `--system` or login-screen access. Use Settings > System > Remote Desktop for Remote Login at the GDM screen. The guide states this.
 - Cockpit packages: `cockpit`, `cockpit-storaged`, `cockpit-networkmanager`, `cockpit-packagekit`. Enable `cockpit.socket`. Access is `https://<tailscale-ip>:9090`; the certificate is self-signed. UFW allows only `tailscale0`.
 - `gnome-remote-desktop`, `cockpit-*`, `openssh-server`, `restic`, `nvtop`, `smartmontools`, `nvme-cli`, `btop`, `flatpak`, and `xdg-desktop-portal-gnome` all return HTTP 200 on the resolute package index.
@@ -73,7 +75,7 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 - The guide is 18 sections and 82 command blocks. It opens with a stack-at-a-glance table and a 2026 shifts table.
 - Base tools include `cmake`, `ninja-build`, and `pkg-config` for native AI builds.
 
-## Verification performed 2026-12-12
+## Verification performed 2026-12-12 and 2026-12-13
 
 - Every command block in the HTML was parsed and compared exactly against the source command strings. 82 of 82 matched. All 82 also pass `bash -n` syntax checking.
 - `grep -nE 'href="http|src="http|@import|url\(http' ubuntu-setup.html` returned nothing.
@@ -81,12 +83,13 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 - Playwright opened the page over a local HTTP server because the Playwright MCP blocks `file://`. The page made one network request, the HTML itself. The Geist fonts loaded from the inline base64. The Copy button changed to "Copied". There were no console errors.
 - Light, dark, and 360px layouts were captured. Page-level horizontal overflow was false at 360px. Individual command blocks scroll horizontally inside their own boxes, which preserves copyable lines.
 - Print emulation hid the Copy buttons and the header, and switched to a white background.
-- The commands have not been run end to end on the GTX 1660 Super machine yet. Section 17 is the acceptance test.
+- Revision 3 (2026-12-13): 20 sections, 92 Copy buttons, 91 shell blocks plus the agent prompt. All blocks render, the Copy button works, and light, dark, and 360px layouts pass with no page-level overflow. The guide was exercised on the GTX 1660 Super machine, including Chrome before snap removal, the NVIDIA Container Toolkit, UFW, Tailscale, SSH, Cockpit, and the Chrome X11 paste fix. The optional restic and DeepSeek agent blocks were not part of the acceptance run. Section 19 is the acceptance test.
 
 ## Open risks
 
-- The NVIDIA driver is not installed yet. Secure Boot MOK enrollment and a reboot may be required.
-- The snapd purge is not executed yet. The preflight must confirm `snap list pc-kernel` is empty first.
+- The NVIDIA driver was installed on 2026-12-13 (620.73.04). Secure Boot MOK enrollment remains machine-specific.
+- The snapd purge was executed on 2026-12-13 after Chrome was installed. Any future run must confirm a non-snap browser before purge.
+- Bitwarden runs on X11 and Chrome runs on Wayland. The guide pins Chrome to X11 for paste. Revisit when the GNOME/Chromium clipboard bridge is fixed.
 - A LUKS passphrase and remote reboots conflict. After a power loss or reboot, the machine needs a human at the keyboard before Tailscale or SSH returns.
 - Docker published ports bypass UFW. The AI repo must bind to localhost or use Tailscale Serve.
 - Obsidian is a vendor deb with no apt repo. Re-run the block to update. It is about 108 MB download and 347 MB installed.

@@ -19,7 +19,7 @@ Keep this file on the machine and in the repo.
 | OpenSSH | active | key-only, no root, no password, `AllowUsers litchirays` |
 | Cockpit | active | `https://pc01.tail04dbf9.ts.net:9090` |
 | UFW | active | tailnet-only |
-| Syncthing | active | GUI `http://127.0.0.1:8384`, no GUI password yet |
+| Syncthing | active | GUI `http://127.0.0.1:8384`, set a GUI password before serve |
 | RDP | disabled | enable in Settings if needed |
 
 ## MacBook setup
@@ -87,9 +87,10 @@ Use the printed HTTPS URL from the MacBook. Do not use `tailscale funnel`; that 
 - LUKS: after a reboot or power loss, type the disk passphrase at the keyboard. Tailscale, SSH, RDP, and Cockpit are unavailable until then.
 - UFW allows incoming only on `tailscale0`. LAN traffic to 22, 3389, and 9090 is blocked by design.
 - Cockpit and RDP use the tailnet. Never port-forward them.
-- Syncthing's GUI has no password yet. Set one before running `tailscale serve`.
+- Set the Syncthing GUI username and password before running `tailscale serve`.
 - Chrome is pinned to X11 so Bitwarden copy/paste works. To undo: `rm ~/.local/share/applications/google-chrome.desktop` and reopen Chrome.
-- The setup guide is `ubuntu-setup.html` (revision 2). Re-copy it to the pendrive if you keep one.
+- Agent mode: section 13 of the guide sets the DeepSeek endpoint for Claude Code. Keep the key in `~/.config/claude-code/deepseek.env`, mode 600, and never in this repo.
+- The setup guide is `ubuntu-setup.html` (revision 3). Re-copy it to the pendrive if you keep one.
 
 ## Monthly maintenance
 
@@ -117,6 +118,6 @@ systemctl status syncthing@litchirays.service
 
 ## Still optional
 
-- restic backups: needs an external disk. See `ubuntu-setup.html` section 16.
-- GitHub verified commits: the SSH signing key is not uploaded. See `ubuntu-setup.html` section 12.
+- restic backups: needs an external disk. See `ubuntu-setup.html` section 18.
+- GitHub verified commits: the SSH signing key is not uploaded. See `ubuntu-setup.html` section 11.
 - Ubuntu Pro: optional, check with `sudo pro status`.

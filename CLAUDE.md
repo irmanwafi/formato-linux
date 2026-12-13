@@ -28,13 +28,14 @@ Lit pastes each block into the target machine by hand. There is no installer to 
 - Every command lives in a `.cmd` block with a Copy button. Blocks are independent and safe to re-run.
 - Escape `&`, `<`, and `>` inside `<code>` as HTML entities. A wrong entity silently breaks a pasted command.
 - One block per logical action. Long blocks are acceptable; never merge blocks that a user may want to run at different times.
-- Order matters: preflight before installs, theme after apps, security last.
+- Order matters: preflight before installs, Chrome before snap removal, personal apps before developer and server work, security last.
 
 ## Rules for ubuntu-setup.html
 
 - Self-contained: inline CSS and JS, fonts embedded as base64 from `99-archive/docs/theme/fonts/`. Never add `href="http`, `src="http`, `@import`, or `url(http`. The font base64 blocks live in the `<style>` tag.
 - Stock Ubuntu 26.04.1 GNOME 50, Wayland, Yaru theme, and stock wallpaper. No macOS theme, no Plank, no custom icons or cursors, no wallpaper change.
 - APT-first. No Snap apps. The guide removes snapd only on a Classic install, after the preflight confirms `snap list pc-kernel` is empty. On TPM FDE or Hybrid Classic, snapd is part of the boot chain and must stay.
+- Order: install Chrome before removing snapd so the reader keeps a browser. Personal desktop apps come before developer tools; GPU, Docker, remote access, and UFW come last.
 - Replace the Ubuntu Firefox and Thunderbird snap stubs with the official Mozilla debs and pins. Use the official Claude Code apt repo, not the native installer.
 - Tailscale is the private network. OpenSSH is allowed only as the deliberate exception below, restricted to `tailscale0`, key-only, no root login, no password login. RDP and Cockpit are also tailnet-only. Never port-forward 22, 3389, or 9090.
 - NVIDIA: install the Ubuntu-recommended driver and the NVIDIA Container Toolkit because the target has a GTX 1660 Super and Lit chose the GPU stack. Never install a hardcoded driver version.
@@ -60,7 +61,7 @@ Lit pastes each block into the target machine by hand. There is no installer to 
 2. No em dashes in any tracked file.
 3. Open the page in a browser, click at least one Copy button, screenshot light, dark, and 360px wide. No horizontal overflow. If Playwright blocks `file://`, serve the single file over a local HTTP server and state that in the report; also verify the static self-containment grep.
 4. Spot-check a few `<code>` blocks' rendered text against the intended commands (heredocs, `&&`, `2>&1`, and `&format=deb` are the usual escape failures). For the Ubuntu guide, run a parser comparison over every command block.
-5. For the Ubuntu guide, run the preflight on the target machine before the snap removal block. If `snap list pc-kernel` returns a kernel snap, do not purge snapd.
+5. For the Ubuntu guide, run the preflight on the target machine before the snap removal block, and confirm Chrome is installed. If `snap list pc-kernel` returns a kernel snap, do not purge snapd.
 
 ## Workflow
 

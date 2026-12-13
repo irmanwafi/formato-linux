@@ -16,13 +16,13 @@ It installs updates, codecs, everyday apps, Chrome and Brave, VS Code, Discord, 
 
 `ubuntu-setup.html` is the second guide, for an Ubuntu machine that is already installed. It assumes a Classic install with a LUKS passphrase.
 
-It opens with a stack table and a 2026 shifts table. Then it removes snapd and app snaps on a Classic install, replaces Firefox and optional Thunderbird with Mozilla debs, and installs Chrome, Bitwarden, Discord, Obsidian, Syncthing, Telegram, VLC, the Ubuntu-recommended NVIDIA driver, Docker with the NVIDIA Container Toolkit, Tailscale-only SSH and RDP, Cockpit, ArtCraft office defaults, VS Code, Node 22 with pnpm through Corepack, uv, Claude Code from Anthropic's apt repo, Git with SSH signing, and optional restic backups. No macOS theme. The stock Yaru look and wallpaper stay.
+Revision 3 sets a fast mirror and installs Chrome before snapd is removed, so the guide stays readable. It then installs the personal desktop apps first: Firefox and optional Thunderbird from Mozilla, Bitwarden, Discord, Obsidian, Syncthing, Telegram, VLC, ArtCraft, and LibreOffice. Next is the developer stack: Git with SSH signing, Node 22 with pnpm through Corepack, uv, VS Code, and Claude Code. Last is the GPU and server work: the Ubuntu-recommended NVIDIA driver, Docker with the NVIDIA Container Toolkit, Tailscale, OpenSSH, UFW, RDP, Cockpit, and the Syncthing GUI over Tailscale. An optional agent mode points Claude Code at a DeepSeek endpoint. No macOS theme. The stock Yaru look and wallpaper stay.
 
-Read the preflight before the snap removal block. If `snap list pc-kernel` shows a kernel snap, the install is TPM-backed FDE and snapd must stay.
+Read the preflight before the snap removal block. Section 03 installs Chrome first; the snap removal block stops if Chrome is missing. If `snap list pc-kernel` shows a kernel snap, the install is TPM-backed FDE and snapd must stay.
 
-The guide deliberately installs OpenSSH, restricted to the Tailscale interface. That is the one exception to the older no-SSH rule. Do not port-forward SSH, RDP, or Cockpit on the router.
+The guide deliberately installs OpenSSH, restricted to the Tailscale interface, and enables UFW with a tailnet-only rule. That is the one exception to the older no-SSH rule. Do not port-forward SSH, RDP, or Cockpit on the router.
 
-The local AI stack is not in this guide. It belongs in the separate AI repo. The Ubuntu guide stops at the GPU container foundation.
+The local AI stack is not in this guide. It belongs in the separate AI repo. The Ubuntu guide stops at the GPU container foundation. The optional agent mode only points Claude Code at a DeepSeek API; it installs no local models.
 
 ## Remote access TLDR
 
@@ -38,4 +38,4 @@ The verified facts behind every command live in `99-archive/research-notes.md` f
 
 Xubuntu: checked against vendor docs and the Ubuntu 26.04 archive. Not yet run end to end on the machine: section 16 (final check) is the acceptance test.
 
-Ubuntu: checked against vendor docs and the Ubuntu 26.04 archive on 2026-12-12. The HTML structure, copy button, command-block escaping, light, dark, and 360px layouts passed. The commands are not yet run end to end on the GTX 1660 Super machine: section 17 (final check) is the acceptance test. The old CLI tooling was removed and survives only in git history.
+Ubuntu: checked against vendor docs and the Ubuntu 26.04 archive on 2026-12-12. Revision 3 was exercised on the GTX 1660 Super machine on 2026-12-13; the HTML structure, Copy button, command-block escaping, light, dark, and 360px layouts passed. The optional restic and DeepSeek agent blocks were not part of the acceptance run. Section 19 (final check) is the acceptance test. The old CLI tooling was removed and survives only in git history.
