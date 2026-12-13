@@ -200,20 +200,447 @@ tr:last-child td { border-bottom: none; }
   .cmd { break-inside: avoid; }
   a { color: #1a1026; }
 }
+
+/* Revision 4: two views, overview, phase gates */
+:root {
+  --bike-accent: var(--purple);
+  --ok: #2f7d5b;
+  --warn: #a85a00;
+  --danger: #a83232;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bike-accent: #d6a8f0;
+    --ok: #7fd6a8;
+    --warn: #ffb866;
+    --danger: #ff8a8a;
+  }
+}
+.skip-link { z-index: 50; }
+.view-tabs {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; gap: 0.4rem; align-items: center;
+  padding-block: 0.55rem;
+  background: var(--canvas);
+  border-bottom: 1px solid var(--rule);
+}
+.view-tab {
+  appearance: none; border: 1px solid var(--rule); border-radius: 999px;
+  background: var(--paper); color: var(--muted);
+  font-family: var(--mono); font-size: 0.72rem; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 0.5rem 0.95rem; cursor: pointer;
+}
+.view-tab[aria-selected="true"] {
+  background: var(--deep); border-color: var(--deep); color: var(--light);
+}
+.view-tab:hover { border-color: var(--purple); color: var(--purple); }
+.view-tab[aria-selected="true"]:hover { color: var(--light); }
+.view-panel[hidden] { display: none !important; }
+.view-panel { padding-block: 0; }
+section, .overview-section, .phase-divider { scroll-margin-top: 4.5rem; }
+.overview-hero { padding-block: 2rem 0.75rem; }
+.overview-hero h1 { max-width: 26ch; }
+.overview-cta {
+  margin: 1.2rem 0 0; display: flex; gap: 0.9rem; align-items: center; flex-wrap: wrap;
+}
+.button-link {
+  display: inline-block; padding: 0.65rem 1rem; border-radius: 8px;
+  background: var(--deep); color: var(--light); text-decoration: none;
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 500;
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.button-link:hover { background: var(--purple); color: var(--light); }
+.overview-hint { color: var(--muted); font-size: 0.9rem; max-width: 46ch; }
+.overview-body { padding-block: 0.5rem 2rem; }
+.overview-section { margin: 1.4rem 0 0; padding-block: 1.2rem 0.4rem; }
+.tldr-grid, .rules-grid, .ending-grid, .phase-list {
+  display: grid; gap: 0.8rem; margin-top: 1rem;
+}
+.tldr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rules-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); counter-reset: rule; }
+.ending-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.phase-list { grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0; list-style: none; }
+.tldr-card, .rule-card, .ending-card, .phase-card, .layer-card {
+  border: 1px solid var(--rule); border-radius: 10px; background: var(--paper);
+  padding: 0.9rem 1rem;
+}
+.tldr-card h3, .rule-card h3, .ending-card h3, .phase-card h3, .layer-card h3 {
+  margin: 0 0 0.35rem; color: var(--ink); font-size: 1rem; letter-spacing: -0.01em;
+}
+.tldr-card p, .rule-card p, .ending-card p, .layer-card p {
+  margin: 0.25rem 0 0; color: var(--muted); font-size: 0.9rem;
+}
+.tldr-card ul { margin: 0.4rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.9rem; }
+.tldr-card li { margin-block: 0.15rem; }
+.rule-card { counter-increment: rule; }
+.rule-card::before {
+  content: counter(rule); display: inline-grid; place-items: center;
+  width: 1.6rem; height: 1.6rem; margin-bottom: 0.4rem; border-radius: 50%;
+  border: 1px solid var(--rule); background: var(--canvas);
+  color: var(--purple); font-family: var(--mono); font-size: 0.75rem; font-weight: 600;
+}
+.phase-card { display: flex; flex-direction: column; gap: 0.4rem; }
+.phase-num {
+  color: var(--purple); font-family: var(--mono); font-size: 0.68rem;
+  letter-spacing: 0.12em; text-transform: uppercase;
+}
+.phase-meta { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.chip {
+  display: inline-block; padding: 0.15rem 0.45rem; border: 1px solid var(--rule);
+  border-radius: 999px; color: var(--muted); font-family: var(--mono);
+  font-size: 0.62rem; letter-spacing: 0.05em; text-transform: uppercase;
+}
+.chip.risk-low { color: var(--ok); border-color: var(--ok); }
+.chip.risk-medium { color: var(--warn); border-color: var(--warn); }
+.chip.risk-high { color: var(--danger); border-color: var(--danger); }
+.phase-gate, .phase-stop { margin: 0; color: var(--muted); font-size: 0.8rem; }
+.phase-gate strong { color: var(--ok); }
+.phase-stop strong { color: var(--danger); }
+.phase-card a, .ending-card a { margin-top: auto; font-size: 0.84rem; }
+.phase-card a { margin-top: 0.35rem; }
+.note a { color: var(--purple); }
+.bike-figure {
+  margin: 1rem 0 0; padding: 0.8rem; border: 1px solid var(--rule);
+  border-radius: 10px; background: var(--paper);
+}
+.bike-svg { width: 100%; height: auto; display: block; color: var(--ink); }
+.bike-svg .tire { fill: none; stroke: currentColor; stroke-width: 10; opacity: 0.22; }
+.bike-svg .wheel { fill: none; stroke: currentColor; stroke-width: 3; }
+.bike-svg .frame {
+  fill: none; stroke: currentColor; stroke-width: 3;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.bike-svg .accent {
+  fill: none; stroke: var(--bike-accent); stroke-width: 4;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.bike-svg .detail { fill: none; stroke: currentColor; stroke-width: 2; opacity: 0.45; }
+.bike-svg .rider { fill: var(--paper); stroke: var(--bike-accent); stroke-width: 2; }
+.bike-svg .crew { fill: none; stroke: var(--orange); stroke-width: 2; stroke-dasharray: 5 5; }
+.bike-svg .leader { fill: none; stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.bike-svg .dot circle { fill: var(--paper); stroke: var(--bike-accent); stroke-width: 2; }
+.bike-svg .dot text {
+  fill: var(--ink); font-family: var(--mono); font-size: 12px;
+  text-anchor: middle; dominant-baseline: central;
+}
+.bike-svg .label { fill: var(--muted); font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; }
+.bike-svg .label-strong { fill: var(--ink); font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; }
+.bike-figure figcaption { margin-top: 0.4rem; color: var(--muted); font-size: 0.82rem; }
+.table-scroll { overflow-x: auto; margin-top: 1rem; }
+.table-scroll .checklist { min-width: 640px; }
+.layer-stack { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+.layer-card { display: grid; grid-template-columns: 2.4rem 1fr; gap: 0.75rem; align-items: start; }
+.layer-num {
+  display: grid; place-items: center; width: 2rem; height: 2rem;
+  border: 1px solid var(--rule); border-radius: 50%;
+  color: var(--purple); font-family: var(--mono); font-weight: 600;
+}
+.layer-kicker {
+  margin: 0; color: var(--purple); font-family: var(--mono);
+  font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase;
+}
+.layer-meta { font-size: 0.82rem; }
+.glossary { margin: 1rem 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem 1.5rem; }
+.glossary div { padding-bottom: 0.5rem; border-bottom: 1px solid var(--rule); }
+.glossary dt { color: var(--ink); font-weight: 600; }
+.glossary dd { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.9rem; }
+.phase-divider {
+  margin: 1.5rem 0 0.5rem; padding: 1rem 1.1rem; border: 1px solid var(--rule);
+  border-left: 4px solid var(--purple); border-radius: 0 10px 10px 0; background: var(--paper);
+}
+.phase-divider .phase-kicker {
+  margin: 0; color: var(--purple); font-family: var(--mono);
+  font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;
+}
+.phase-divider .phase-title { margin: 0.15rem 0 0.35rem; color: var(--ink); font-size: 1.2rem; letter-spacing: -0.02em; }
+.phase-divider .phase-meta { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.4rem 0; }
+.phase-divider p { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.88rem; }
+.phase-divider .phase-gate strong { color: var(--ok); }
+.phase-divider .phase-stop strong { color: var(--danger); }
+@media (prefers-color-scheme: dark) {
+  .phase-divider .phase-kicker, .phase-num, .layer-kicker { color: #d6a8f0; }
+  .rule-card::before, .layer-num { color: #d6a8f0; }
+  .view-tab:hover { color: #d6a8f0; border-color: #d6a8f0; }
+  .chip.risk-low { color: var(--ok); border-color: var(--ok); }
+  .chip.risk-medium { color: var(--warn); border-color: var(--warn); }
+  .chip.risk-high { color: var(--danger); border-color: var(--danger); }
+  .note a { color: #d6a8f0; }
+}
+@media (max-width: 900px) {
+  .tldr-grid, .ending-grid, .glossary { grid-template-columns: 1fr; }
+  .rules-grid { grid-template-columns: 1fr 1fr; }
+  .phase-list { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 700px) {
+  .rules-grid, .phase-list { grid-template-columns: 1fr; }
+  .bike-svg-wrap { display: none; }
+  .view-tabs { padding-block: 0.45rem; }
+  .overview-hero { padding-block: 1.5rem 0.5rem; }
+}
+@media print {
+  .view-tabs { display: none !important; }
+  .view-panel[hidden] { display: none !important; }
+  .overview-cta, .button-link { display: none !important; }
+}
+
 </style>
 </head>
 <body>
-<a class="skip-link" href="#start">Skip to the guide</a>
+<a class="skip-link" href="#overview">Skip to the overview</a>
 <header class="site-header">
   <div class="shell header-row">
-    <a class="brand" href="#start" aria-label="formato-linux Ubuntu setup guide">
+    <a class="brand" href="#overview" aria-label="formato-linux Ubuntu setup guide">
       <span class="brand-mark" aria-hidden="true">f</span>
       <span class="brand-name">formato linux</span>
     </a>
     <p class="status-chip">Ubuntu 26.04.1 / room PC + home server</p>
   </div>
 </header>
+<div class="shell view-tabs" role="tablist" aria-label="Guide views">
+  <button class="view-tab" id="tab-overview" role="tab" aria-selected="true" aria-controls="overview" tabindex="0">Overview</button>
+  <button class="view-tab" id="tab-guide" role="tab" aria-selected="false" aria-controls="guide" tabindex="-1">Guide</button>
+</div>
+<main>
+<div class="view-panel" id="overview" role="tabpanel" aria-labelledby="tab-overview">
+  <div class="shell hero overview-hero">
+    <p class="kicker">Read this first / 60 seconds</p>
+    <h1>One machine. Five phases. One service manual.</h1>
+    <p class="lede">This tab is the map. The Guide tab is the procedure. You are building a personal desktop first, a dev machine second, and a tailnet-only home server last. The commands live in the Guide and never change.</p>
+    <p class="overview-cta"><a class="button-link" href="#guide">Open the Guide</a><span class="overview-hint">The bike is the map. The Guide is the manual. You are the rider.</span></p>
+  </div>
+  <div class="shell overview-body">
 
+    <section class="overview-section" id="tldr" aria-labelledby="tldr-title">
+      <h2 id="tldr-title">The 60-second version</h2>
+      <div class="tldr-grid">
+        <div class="tldr-card">
+          <h3>What you get</h3>
+          <ul>
+            <li>A lean desktop: Chrome, Firefox, Bitwarden, Discord, Obsidian, Syncthing, Telegram, VLC, LibreOffice, ArtCraft.</li>
+            <li>A dev bench: Git, Node, VS Code, Claude Code, optional DeepSeek agent.</li>
+            <li>A home server: GPU Docker, Tailscale, SSH, RDP, Cockpit, UFW.</li>
+            <li>A safety net: updates, no telemetry, backups.</li>
+          </ul>
+        </div>
+        <div class="tldr-card">
+          <h3>What it takes</h3>
+          <p><strong>2.5 to 3.5 hours.</strong> One reboot. Downloads dominate; the Singapore mirror is the fast lane.</p>
+          <p>Manual or hybrid agent. You can stop after phase 2, 3, or 4 and still have a working machine.</p>
+        </div>
+        <div class="tldr-card">
+          <h3>What can go wrong</h3>
+          <ul>
+            <li>Browser lost during snap removal.</li>
+            <li>Slow country mirror.</li>
+            <li>NVIDIA driver or container key.</li>
+            <li>pnpm version mismatch.</li>
+            <li>Bitwarden to Chrome paste.</li>
+          </ul>
+          <p><a href="#recovery">Every symptom has a fix in the recovery board.</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="overview-section" id="rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">Five rules</h2>
+      <div class="rules-grid">
+        <div class="rule-card"><h3>LUKS first</h3><p>Type the disk passphrase at the keyboard after a reboot. Remote access stays dead until then.</p></div>
+        <div class="rule-card"><h3>Chrome before snapd</h3><p>Never remove the handlebars while riding. Chrome is installed before the Firefox snap is removed.</p></div>
+        <div class="rule-card"><h3>No port forwarding</h3><p>Tailscale only. Never forward 22, 3389, or 9090 on the router.</p></div>
+        <div class="rule-card"><h3>Agent proposes</h3><p>The agent is the pit crew, not the rider. You approve every sudo command.</p></div>
+        <div class="rule-card"><h3>Keep a copy</h3><p>Phone or pendrive. The HTML is offline and self-contained.</p></div>
+      </div>
+    </section>
+
+    <section class="overview-section" id="phases" aria-labelledby="phases-title">
+      <h2 id="phases-title">Five phases</h2>
+      <p class="section-intro">Each phase ends at a gate. If the gate fails, stop and fix it before the next phase. The Guide has the exact commands.</p>
+      <ol class="phase-list">
+        <li class="phase-card">
+          <span class="phase-num">Phase 1</span>
+          <h3>Base and browser survival</h3>
+          <div class="phase-meta"><span class="chip">30-45 min</span><span class="chip risk-medium">Medium risk</span><span class="chip">02-04</span></div>
+          <p class="phase-gate"><strong>Gate:</strong> mirror fast, Chrome opens this page, snapd gone.</p>
+          <p class="phase-stop"><strong>Stop if:</strong> TPM FDE or Chrome missing.</p>
+          <a href="#phase-1">Start phase 1</a>
+        </li>
+        <li class="phase-card">
+          <span class="phase-num">Phase 2</span>
+          <h3>Personal desktop</h3>
+          <div class="phase-meta"><span class="chip">30-45 min</span><span class="chip risk-low">Low risk</span><span class="chip">05-07</span></div>
+          <p class="phase-gate"><strong>Gate:</strong> Firefox deb, Bitwarden, Obsidian, Syncthing, VLC.</p>
+          <p class="phase-stop"><strong>Stop if:</strong> a download keeps failing.</p>
+          <a href="#phase-2">Start phase 2</a>
+        </li>
+        <li class="phase-card">
+          <span class="phase-num">Phase 3</span>
+          <h3>Developer</h3>
+          <div class="phase-meta"><span class="chip">20-30 min</span><span class="chip risk-low">Low risk</span><span class="chip">08-11</span></div>
+          <p class="phase-gate"><strong>Gate:</strong> Git, Node, pnpm, VS Code, Claude Code. Agent optional.</p>
+          <p class="phase-stop"><strong>Stop if:</strong> GitHub scopes or SSH key fail.</p>
+          <a href="#phase-3">Start phase 3</a>
+        </li>
+        <li class="phase-card">
+          <span class="phase-num">Phase 4</span>
+          <h3>GPU and home server</h3>
+          <div class="phase-meta"><span class="chip">45-75 min + reboot</span><span class="chip risk-high">High risk</span><span class="chip">12-16</span></div>
+          <p class="phase-gate"><strong>Gate:</strong> nvidia-smi, Docker GPU, Tailscale, SSH, UFW.</p>
+          <p class="phase-stop"><strong>Stop if:</strong> driver, tailnet, or Syncthing auth fails.</p>
+          <a href="#phase-4">Start phase 4</a>
+        </li>
+        <li class="phase-card">
+          <span class="phase-num">Phase 5</span>
+          <h3>Safety and finish</h3>
+          <div class="phase-meta"><span class="chip">15-20 min</span><span class="chip risk-low">Low risk</span><span class="chip">17-19</span></div>
+          <p class="phase-gate"><strong>Gate:</strong> updates clean, telemetry gone, final check passes.</p>
+          <p class="phase-stop"><strong>Stop if:</strong> restic has no disk. Skip it.</p>
+          <a href="#phase-5">Start phase 5</a>
+        </li>
+      </ol>
+    </section>
+
+    <section class="overview-section" id="endings" aria-labelledby="endings-title">
+      <h2 id="endings-title">Choose your ending</h2>
+      <div class="ending-grid">
+        <div class="ending-card"><h3>Personal desktop</h3><p>Stop after phase 2. A lean desktop, apps, office, and GNOME defaults.</p><a href="#s07">Stop after section 07</a></div>
+        <div class="ending-card"><h3>Dev machine</h3><p>Stop after phase 3. Git, GitHub, Node, VS Code, Claude Code, optional agent.</p><a href="#s11">Stop after section 11</a></div>
+        <div class="ending-card"><h3>Home server</h3><p>Stop after phase 4. GPU Docker, Tailscale, SSH, RDP, Cockpit, UFW.</p><a href="#s16">Stop after section 16</a></div>
+      </div>
+      <p class="section-intro">Phase 5 is the safety net. Run it even if you stop earlier.</p>
+      <div class="note"><strong>Manual or hybrid?</strong> Manual: paste every block and skip <a href="#s11">section 11</a>. Hybrid: follow to section 11, set the DeepSeek key, paste the agent prompt, and approve every command. If you are unsure, use manual. The HTML is the source of truth either way.</div>
+      <div class="note"><strong>What this is not:</strong> no macOS theme, no local AI models, no public ports, no Slack, Zoom, Signal, or Steam, and no unattended root agents.</div>
+    </section>
+
+    <section class="overview-section" id="bike" aria-labelledby="bike-title">
+      <h2 id="bike-title">The superbike map</h2>
+      <p class="section-intro">The bike is the mental model. The table below is the legend: every numbered part maps to a phase and a section in the Guide. The rider is you; the agent is the optional pit crew.</p>
+      <figure class="bike-figure">
+        <div class="bike-svg-wrap"><svg viewBox="0 0 1000 560" class="bike-svg" role="img" aria-labelledby="bike-svg-title bike-svg-desc">
+  <title id="bike-svg-title">Superbike map</title>
+  <desc id="bike-svg-desc">A line drawing of a superbike with ten numbered parts. The table below maps each number to the build and a guide section.</desc>
+  <line x1="40" y1="505" x2="960" y2="505" class="detail"/>
+  <circle cx="210" cy="410" r="85" class="tire"/>
+  <circle cx="210" cy="410" r="70" class="wheel"/>
+  <circle cx="210" cy="410" r="30" class="detail"/>
+  <circle cx="210" cy="410" r="16" class="detail"/>
+  <circle cx="790" cy="410" r="85" class="tire"/>
+  <circle cx="790" cy="410" r="70" class="wheel"/>
+  <circle cx="790" cy="410" r="30" class="detail"/>
+  <circle cx="790" cy="410" r="16" class="detail"/>
+  <path d="M210 410 L430 345 L560 250 L650 255" class="frame"/>
+  <path d="M210 410 L430 345" class="frame"/>
+  <path d="M210 430 L430 370" class="detail"/>
+  <path d="M790 410 L650 255" class="frame"/>
+  <path d="M790 410 L700 250" class="frame"/>
+  <path d="M470 300 Q500 230 590 230 L625 260 L600 300 Z" class="accent"/>
+  <path d="M625 260 L720 270 L730 300 L610 300 Z" class="frame"/>
+  <path d="M720 270 L810 295 L790 320 L730 300 Z" class="frame"/>
+  <path d="M650 255 Q620 300 600 350 L560 350" class="frame"/>
+  <path d="M600 350 Q640 360 650 320" class="frame"/>
+  <path d="M650 255 Q690 210 730 238" class="accent"/>
+  <path d="M600 330 L750 350" class="frame"/>
+  <path d="M650 255 L610 220" class="frame"/>
+  <path d="M650 255 L690 220" class="frame"/>
+  <path d="M720 380 Q790 350 850 390" class="detail"/>
+  <path d="M150 390 Q210 355 275 395" class="detail"/>
+  <circle cx="630" cy="190" r="17" class="rider"/>
+  <path d="M630 207 L610 255" class="frame"/>
+  <path d="M625 220 L680 235" class="frame"/>
+  <path d="M610 255 L570 300" class="frame"/>
+  <text x="630" y="165" class="label-strong" text-anchor="middle">YOU</text>
+  <rect x="70" y="255" width="120" height="54" rx="10" class="crew"/>
+  <text x="130" y="278" class="label" text-anchor="middle">PIT CREW</text>
+  <text x="130" y="294" class="label" text-anchor="middle">optional agent</text>
+  <path d="M190 282 L400 320" class="leader"/>
+  <g class="dot"><circle cx="540" cy="250" r="14"/><text x="540" y="250">1</text></g>
+  <g class="dot"><circle cx="470" cy="350" r="14"/><text x="470" y="350">2</text></g>
+  <g class="dot"><circle cx="650" cy="240" r="14"/><text x="650" y="240">3</text></g>
+  <g class="dot"><circle cx="700" cy="285" r="14"/><text x="700" y="285">4</text></g>
+  <g class="dot"><circle cx="780" cy="320" r="14"/><text x="780" y="320">5</text></g>
+  <g class="dot"><circle cx="130" cy="240" r="14"/><text x="130" y="240">6</text></g>
+  <g class="dot"><circle cx="700" cy="350" r="14"/><text x="700" y="350">7</text></g>
+  <g class="dot"><circle cx="740" cy="255" r="14"/><text x="740" y="255">8</text></g>
+  <g class="dot"><circle cx="800" cy="390" r="14"/><text x="800" y="390">9</text></g>
+  <g class="dot"><circle cx="160" cy="470" r="14"/><text x="160" y="470">10</text></g>
+</svg></div>
+        <figcaption>The bike is the map. The Guide is the service manual. The Overview is the pre-ride checklist.</figcaption>
+      </figure>
+      <div class="table-scroll">
+        <table class="checklist bike-table">
+          <thead><tr><th>#</th><th>Bike part</th><th>The build</th><th>Phase</th><th>Guide</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Fuel system</td><td>Fast APT mirror</td><td>1</td><td><a href="#s03">Base</a></td></tr>
+            <tr><td>2</td><td>Engine</td><td>Ubuntu base and NVIDIA driver</td><td>1, 4</td><td><a href="#s03">Base</a>, <a href="#s12">GPU</a></td></tr>
+            <tr><td>3</td><td>Cockpit and dash</td><td>Chrome and GNOME</td><td>1, 2</td><td><a href="#s03">Chrome</a>, <a href="#s07">Desktop</a></td></tr>
+            <tr><td>4</td><td>Rider gear</td><td>Personal apps</td><td>2</td><td><a href="#s05">Desktop</a></td></tr>
+            <tr><td>5</td><td>Toolbox</td><td>Git, Node, VS Code, Claude Code</td><td>3</td><td><a href="#s08">Developer</a></td></tr>
+            <tr><td>6</td><td>Pit crew</td><td>Optional Claude Code and DeepSeek</td><td>3</td><td><a href="#s11">Agent</a></td></tr>
+            <tr><td>7</td><td>Turbo and ECU</td><td>NVIDIA and Docker</td><td>4</td><td><a href="#s12">GPU</a>, <a href="#s13">Docker</a></td></tr>
+            <tr><td>8</td><td>GPS and radio</td><td>Tailscale</td><td>4</td><td><a href="#s14">Remote</a></td></tr>
+            <tr><td>9</td><td>Immobilizer</td><td>UFW and SSH keys</td><td>4</td><td><a href="#s14">Remote</a></td></tr>
+            <tr><td>10</td><td>Paddock spares</td><td>restic backups</td><td>5</td><td><a href="#s18">Backups</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="overview-section" id="layers" aria-labelledby="layers-title">
+      <h2 id="layers-title">Layer by layer</h2>
+      <p class="section-intro">The bike is the mental model; this is the architecture. Each layer has a job, a risk, and a stop condition.</p>
+      <ol class="layer-stack">
+        <li class="layer-card"><span class="layer-num">0</span><div><p class="layer-kicker">Hardware</p><h3>GTX 1660 Super, NVMe, LUKS</h3><p>The physical bike. LUKS locks it at boot.</p><p class="layer-meta">Risk: low. Stop: none.</p></div></li>
+        <li class="layer-card"><span class="layer-num">1</span><div><p class="layer-kicker">Base</p><h3>Mirror, updates, Chrome, snap removal</h3><p>The frame and fuel. Chrome survives so the guide stays readable.</p><p class="layer-meta">Risk: medium. Stop: TPM FDE or no Chrome. <a href="#s03">Base section</a></p></div></li>
+        <li class="layer-card"><span class="layer-num">2</span><div><p class="layer-kicker">Desktop</p><h3>Personal apps, office, GNOME</h3><p>The cockpit and rider gear. This is where the machine becomes usable.</p><p class="layer-meta">Risk: low. Stop: none. <a href="#s05">Desktop section</a></p></div></li>
+        <li class="layer-card"><span class="layer-num">3</span><div><p class="layer-kicker">Developer</p><h3>Git, Node, VS Code, Claude Code, agent</h3><p>The toolbox and pit crew. Agent mode is optional.</p><p class="layer-meta">Risk: low. Stop: none. <a href="#s08">Developer section</a></p></div></li>
+        <li class="layer-card"><span class="layer-num">4</span><div><p class="layer-kicker">Server</p><h3>NVIDIA, Docker, Tailscale, SSH, UFW, Cockpit</h3><p>Turbo, GPS, and immobilizer. This is the high-risk layer.</p><p class="layer-meta">Risk: high. Stop: driver, tailnet, or Syncthing auth. <a href="#s12">Server section</a></p></div></li>
+        <li class="layer-card"><span class="layer-num">5</span><div><p class="layer-kicker">Safety</p><h3>Updates, telemetry, backups, final check</h3><p>The paddock spares and pit stops.</p><p class="layer-meta">Risk: low. Stop: none. <a href="#s17">Safety section</a></p></div></li>
+      </ol>
+    </section>
+
+    <section class="overview-section" id="recovery" aria-labelledby="recovery-title">
+      <h2 id="recovery-title">If you see this, do that</h2>
+      <p class="section-intro">These are the traps that actually happened on this machine. Each one is already handled in the Guide.</p>
+      <div class="table-scroll">
+        <table class="checklist recovery-table">
+          <thead><tr><th>If you see</th><th>What it means</th><th>Go here</th></tr></thead>
+          <tbody>
+            <tr><td>Browser gone at section 04</td><td>The Firefox snap was removed before a non-snap browser existed.</td><td><a href="#s04">Recovery note</a></td></tr>
+            <tr><td>Slow mirror</td><td>The installer picked a slow country mirror.</td><td><a href="#s03">Mirror block</a></td></tr>
+            <tr><td><code>ubuntu-drivers install</code> crash</td><td>A Python traceback in the driver helper.</td><td><a href="#s12">Fallback block</a></td></tr>
+            <tr><td><code>NO_PUBKEY</code> or unsupported filetype</td><td>The NVIDIA key was armored but named .gpg.</td><td><a href="#s13">Dearmor block</a></td></tr>
+            <tr><td><code>pnpm.cjs</code> missing</td><td>pnpm 12 versus Corepack 0.24.</td><td><a href="#s10">pnpm 10 pin</a></td></tr>
+            <tr><td>Bitwarden to Chrome paste fails</td><td>X11 and Wayland clipboard bridge.</td><td><a href="#s03">X11 pin</a></td></tr>
+            <tr><td><code>gh ssh-key add</code> 404</td><td>The token lacks key scopes.</td><td><a href="#s09">Refresh block</a></td></tr>
+            <tr><td>Syncthing GUI open on the tailnet</td><td>The GUI has no username or password.</td><td><a href="#s16">Auth first</a></td></tr>
+            <tr><td>UFW asks y/n</td><td>The interactive SSH warning.</td><td><a href="#s14">--force block</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="overview-section" id="glossary" aria-labelledby="glossary-title">
+      <h2 id="glossary-title">Plain-language glossary</h2>
+      <dl class="glossary">
+        <div><dt>APT</dt><dd>Ubuntu's package installer. It fetches signed packages from the mirror.</dd></div>
+        <div><dt>Mirror</dt><dd>A nearby copy of the Ubuntu archive. Faster mirror, faster setup.</dd></div>
+        <div><dt>Snap</dt><dd>Ubuntu's sandboxed app format. This guide removes it on a Classic install.</dd></div>
+        <div><dt>Flatpak</dt><dd>Another app format. Bitwarden and ArtCraft use it.</dd></div>
+        <div><dt>LUKS</dt><dd>Disk encryption. The passphrase is typed at boot.</dd></div>
+        <div><dt>Tailscale</dt><dd>A private network between your devices. No public ports.</dd></div>
+        <div><dt>UFW</dt><dd>The firewall. It allows incoming traffic only on the tailnet.</dd></div>
+        <div><dt>Docker</dt><dd>A container engine. The GPU work runs inside containers.</dd></div>
+        <div><dt>NVIDIA runtime</dt><dd>The bridge that lets a container see the GPU.</dd></div>
+        <div><dt>Corepack and pnpm</dt><dd>Node's package manager shim. This guide pins pnpm 10.</dd></div>
+        <div><dt>SSH key</dt><dd>A key pair for remote login. The server accepts keys, not passwords.</dd></div>
+        <div><dt>Agent</dt><dd>Optional Claude Code plus DeepSeek. It proposes commands; you approve.</dd></div>
+      </dl>
+    </section>
+
+    <p class="overview-cta"><a class="button-link" href="#guide">Open the Guide</a><span class="overview-hint">The Guide is the serious runbook. This tab is the map.</span></p>
+  </div>
+</div>
+<div class="view-panel" id="guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
 <div class="shell hero">
   <p class="kicker">Ubuntu 26.04.1 LTS / room PC + home server</p>
   <h1 id="start">A prepared Ubuntu room PC and home server, one pasted block at a time.</h1>
@@ -229,12 +656,12 @@ tr:last-child td { border-bottom: none; }
       <li><a href="#s05">Desktop apps: browsers, notes, work, and media</a></li>
       <li><a href="#s06">ArtCraft office defaults</a></li>
       <li><a href="#s07">GNOME desktop defaults</a></li>
-      <li><a href="#s08">NVIDIA driver and firmware</a></li>
-      <li><a href="#s09">Docker and the GPU container foundation</a></li>
-      <li><a href="#s10">Developer base: Git, GitHub CLI, Git LFS</a></li>
-      <li><a href="#s11">Git and GitHub identity, keys, signing</a></li>
-      <li><a href="#s12">Node, uv, VS Code, and Claude Code</a></li>
-      <li><a href="#s13">Agent mode: Claude Code with DeepSeek (optional)</a></li>
+      <li><a href="#s08">Developer base: Git, GitHub CLI, Git LFS</a></li>
+      <li><a href="#s09">Git and GitHub identity, keys, signing</a></li>
+      <li><a href="#s10">Node, uv, VS Code, and Claude Code</a></li>
+      <li><a href="#s11">Agent mode: Claude Code with DeepSeek (optional)</a></li>
+      <li><a href="#s12">NVIDIA driver and firmware</a></li>
+      <li><a href="#s13">Docker and the GPU container foundation</a></li>
       <li><a href="#s14">Remote access: Tailscale, SSH, RDP, UFW</a></li>
       <li><a href="#s15">Cockpit web admin</a></li>
       <li><a href="#s16">Server extras: Syncthing GUI and sleep</a></li>
@@ -244,8 +671,7 @@ tr:last-child td { border-bottom: none; }
     </ol>
   </nav>
 </div>
-
-<main class="shell">
+<div class="shell guide-body">
 <section id="s00">
   <h2><span class="sec-num">00</span>Stack at a glance</h2>
   <p class="section-intro">This is the 2026 stack this page builds, not a wish list. It is deliberately small: signed apt sources, no snaps, no themes, no local models. The AI model stack lives in the separate AI repo.</p>
@@ -294,15 +720,24 @@ tr:last-child td { border-bottom: none; }
     <li>Wait for the prompt to return. Read the last lines. Then take the next block.</li>
     <li>sudo asks for your password. Type it and press Enter. It is normal.</li>
   </ol>
-  <div class="note"><strong>Revision 3 changes:</strong> Chrome is installed before snapd is removed so the page stays readable. The order is now personal desktop apps first, developer tools next, and GPU, Docker, Tailscale, SSH, RDP, Cockpit, and UFW last. The guide also fixes the slow mirror, the Ubuntu driver fallback, the NVIDIA Container Toolkit key, pnpm 10, Bitwarden to Chrome paste, GitHub CLI key scopes, the UFW prompt, and SSH key re-runs. Agent mode with Claude Code and DeepSeek is optional.</div>
-  <div class="note"><strong>Two ways to run this guide.</strong> Manual: follow the blocks top to bottom and skip section 13. Hybrid: follow to section 13, set up Claude Code with DeepSeek, paste the agent prompt, and approve every command. The HTML is the source of truth either way. Agent mode is optional, and it never runs unattended root. On a fresh PC the base and browser phase is manual; the agent starts with the server sections.</div>
+  <div class="note"><strong>Revision 4 changes:</strong> the page opens with an Overview tab: the 60-second map, superbike legend, phase gates, recovery board, and glossary. The Guide tab keeps every command block. The developer sections now come before the GPU and Docker sections, so the order matches the five phases. Chrome is still installed before snapd is removed, and agent mode with Claude Code and DeepSeek remains optional.</div>
+  <div class="note"><strong>Two ways to run this guide.</strong> Manual: follow the blocks top to bottom and skip section 11. Hybrid: follow to section 11, set up Claude Code with DeepSeek, paste the agent prompt, and approve every command. The HTML is the source of truth either way. Agent mode is optional, and it never runs unattended root. On a fresh PC the base and browser phase is manual; the agent starts with the server sections.</div>
   <div class="note"><strong>Before you start:</strong> save this HTML to the machine and to a phone or pendrive. Section 04 removes the Firefox snap, so section 03 installs Chrome first. Keep this page open in Chrome while you work. If you lose the browser anyway, install <code>epiphany-browser</code> or <code>dillo</code>, open the local file, continue, then remove them.</div>
-  <div class="note"><strong>Known traps, already handled:</strong> slow country mirror (section 03), Chrome removed with the Firefox snap (section 03 installs Chrome first), <code>ubuntu-drivers install</code> crash (section 08 fallback), NVIDIA Container Toolkit key ignored by apt (section 09 dearmor), <code>pnpm@latest</code> failing on Corepack 0.24 (section 12 pins pnpm 10), Bitwarden to Chrome paste (section 03 X11 pin and section 05 note), and GitHub CLI key upload scopes (section 11).</div>
+  <div class="note"><strong>Known traps, already handled:</strong> slow country mirror (section 03), Chrome removed with the Firefox snap (section 03 installs Chrome first), <code>ubuntu-drivers install</code> crash (section 12 fallback), NVIDIA Container Toolkit key ignored by apt (section 13 dearmor), <code>pnpm@latest</code> failing on Corepack 0.24 (section 10 pins pnpm 10), Bitwarden to Chrome paste (section 03 X11 pin and section 05 note), and GitHub CLI key upload scopes (section 09).</div>
   <div class="note"><strong>One block at a time.</strong> Do not paste several blocks at once. Every block is independent and safe to re-run. If a block fails, read the last error lines, fix the cause, and paste that block again.</div>
   <div class="note"><strong>This is a post-install guide.</strong> It does not repartition, change encryption, flash firmware, or reboot for you. It assumes a Classic Ubuntu install with a LUKS passphrase. If the preflight finds a <code>pc-kernel</code> snap, the install is TPM-backed FDE and snapd must stay. Stop before the snap removal block.</div>
   <div class="note"><strong>A LUKS passphrase means remote reboots need a human.</strong> After a reboot or power loss, the machine stops at the LUKS prompt. Tailscale, SSH, RDP, and Cockpit are unavailable until someone types the passphrase at the keyboard. Keep the machine on a UPS, avoid automatic reboots, or revisit TPM FDE if you need unattended reboots. This guide does not add a remote-unlock mechanism.</div>
   <p class="section-intro">What you end up with: stock Ubuntu 26.04.1 GNOME on Wayland, no app snaps and no snapd, Mozilla Firefox and optional Thunderbird debs, Chrome as the default browser, Obsidian, Syncthing, Telegram, VLC, Bitwarden, Discord, the Ubuntu-recommended NVIDIA driver, Docker with the NVIDIA Container Toolkit, Tailscale-only SSH and RDP, Cockpit, ArtCraft office defaults, VS Code, Claude Code from Anthropic's apt repo with an optional DeepSeek agent setup, Git with SSH signing, and optional restic backups. The wallpaper and the stock Yaru theme stay as shipped.</p>
 </section>
+
+<div class="phase-divider" id="phase-1">
+  <p class="phase-kicker">Phase 1 of 5</p>
+  <h2 class="phase-title">Base and browser survival</h2>
+  <p class="phase-meta"><span class="chip">30-45 min</span><span class="chip risk-medium">Medium risk</span><span class="chip">Sections 02-04</span></p>
+  <p class="phase-gate"><strong>Gate:</strong> the mirror is fast, Chrome opens this page, and snapd is gone.</p>
+  <p class="phase-stop"><strong>Stop if:</strong> the install is TPM FDE, or Chrome is missing.</p>
+</div>
+
 
 <section id="s02">
   <h2><span class="sec-num">02</span>Preflight: verify the machine</h2>
@@ -454,6 +889,15 @@ systemctl status snapd 2&gt;/dev/null || true</code></pre>
   <div class="note"><strong>What keeps working:</strong> the desktop meta packages stay installed because snapd is only a Recommends. Do not run a blind <code>apt autoremove -y</code> here. The cleanup section uses an interactive autoremove so you can read the list first.</div>
   <div class="note"><strong>To undo the pin later:</strong> delete <code>/etc/apt/preferences.d/no-snapd</code> and run <code>sudo apt update</code>. Reinstalling snapd on a Classic system is possible, but app data that was purged is gone.</div>
 </section>
+
+<div class="phase-divider" id="phase-2">
+  <p class="phase-kicker">Phase 2 of 5</p>
+  <h2 class="phase-title">Personal desktop</h2>
+  <p class="phase-meta"><span class="chip">30-45 min</span><span class="chip risk-low">Low risk</span><span class="chip">Sections 05-07</span></p>
+  <p class="phase-gate"><strong>Gate:</strong> the Firefox deb opens, Bitwarden, Obsidian, Syncthing, and VLC work.</p>
+  <p class="phase-stop"><strong>Stop if:</strong> a download keeps failing. Fix the mirror first.</p>
+</div>
+
 
 <section id="s05">
   <h2><span class="sec-num">05</span>Desktop apps: browsers, notes, work, and media</h2>
@@ -633,121 +1077,17 @@ gsettings set org.gnome.Ptyxis font-name &#x27;JetBrains Mono 11&#x27;</code></p
   <p class="expected">The stock Yaru theme and wallpaper are unchanged. The terminal uses JetBrains Mono. The dock shows the apps you installed. </p>
 </section>
 
+<div class="phase-divider" id="phase-3">
+  <p class="phase-kicker">Phase 3 of 5</p>
+  <h2 class="phase-title">Developer</h2>
+  <p class="phase-meta"><span class="chip">20-30 min</span><span class="chip risk-low">Low risk</span><span class="chip">Sections 08-11</span></p>
+  <p class="phase-gate"><strong>Gate:</strong> git, node, pnpm, VS Code, and Claude Code work. Agent mode is optional.</p>
+  <p class="phase-stop"><strong>Stop if:</strong> the GitHub CLI scopes or the SSH key fail. Use the refresh block.</p>
+</div>
+
+
 <section id="s08">
-  <h2><span class="sec-num">08</span>NVIDIA driver and firmware</h2>
-  <p class="section-intro">Install the Ubuntu-recommended NVIDIA driver for the GTX 1660 Super. The guide reports firmware and never flashes it automatically. Media codecs are installed with VLC in the desktop section.</p>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">driver report</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>ubuntu-drivers devices</code></pre>
-  </div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">install the recommended driver</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo ubuntu-drivers install</code></pre>
-  </div>
-  <div class="note"><strong>If <code>ubuntu-drivers install</code> crashes with a Python traceback, do not patch files in <code>/usr/lib/python3</code>.</strong> Run the fallback block instead. It reads the package that <code>ubuntu-drivers devices</code> marks <code>recommended</code>, so the driver version is still chosen by Ubuntu, not hardcoded here.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">fallback: install the recommended package</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>DRIVER=$(ubuntu-drivers devices 2&gt;/dev/null | awk &#x27;/recommended/ {print $2; exit}&#x27;)
-if [ -n &quot;$DRIVER&quot; ]; then
-  sudo apt install -y &quot;$DRIVER&quot;
-else
-  echo &quot;No recommended driver found. Read the driver report above.&quot;
-fi</code></pre>
-  </div>
-  <div class="note"><strong>If an earlier workaround edited <code>/usr/lib/python3/dist-packages/UbuntuDrivers/detect.py</code>, restore the stock helper</strong> with the next block after the driver is installed. The reinstall overwrites the local edit; the installed driver stays.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">restore the stock driver helper</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo apt reinstall -y ubuntu-drivers-common</code></pre>
-  </div>
-  <div class="note"><strong>Secure Boot:</strong> if the installer asks for a MOK password, write it down. After the next reboot, complete the blue MOK enrollment screen. If you skip it, the NVIDIA driver will not load. The guide does not force the reboot.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">firmware report</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo fwupdmgr get-devices
-sudo fwupdmgr get-updates || true</code></pre>
-  </div>
-  <div class="note"><strong>Firmware is report-only.</strong> If updates are listed, read them and apply with <code>sudo fwupdmgr update</code> when you have a recovery plan. Firmware flashing can require a reboot and a recovery key on encrypted systems.</div>
-  
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">GPU monitor</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo apt install -y nvtop</code></pre>
-  </div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">after the reboot</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>nvidia-smi
-nvtop -v</code></pre>
-  </div>
-  <p class="expected">The driver and GPU appear in <code>nvidia-smi</code>. If not, reboot first, then re-run section 08. The 6GB VRAM is enough for small models and containers, not for large local inference.</p>
-</section>
-
-<section id="s09">
-  <h2><span class="sec-num">09</span>Docker and the GPU container foundation</h2>
-  <p class="section-intro">Install Docker CE from Docker's apt repository and the NVIDIA Container Toolkit from NVIDIA's repository. This prepares the GPU for containers. It installs no models and no Ollama. The separate AI repo owns that stack.</p>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">Docker key and repository</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /tmp/docker.asc
-sudo install -m 0644 /tmp/docker.asc /etc/apt/keyrings/docker.asc
-sudo tee /etc/apt/sources.list.d/docker.sources &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
-Types: deb
-URIs: https://download.docker.com/linux/ubuntu
-Suites: resolute
-Components: stable
-Architectures: amd64
-Signed-By: /etc/apt/keyrings/docker.asc
-EOF
-sudo apt update
-sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin</code></pre>
-  </div>
-  <div class="note"><strong>The suite is <code>resolute</code>.</strong> Docker published Ubuntu 26.04 packages on 2026-12-11. If <code>apt update</code> ever says the suite is missing, switch <code>Suites</code> to <code>noble</code> and re-run. Do not add a PPA.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">enable Docker and add your user</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo systemctl enable --now docker
-sudo usermod -aG docker &quot;$USER&quot;</code></pre>
-  </div>
-  <div class="note"><strong>Log out and back in before using Docker without sudo.</strong> Until then, use <code>sudo docker</code>. Membership in the <code>docker</code> group is effectively root on the host. This is a personal home server; keep it patched and do not run untrusted images.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">Docker log rotation and live restore</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo mkdir -p /etc/docker
-sudo tee /etc/docker/daemon.json &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
-{
-  &quot;log-driver&quot;: &quot;json-file&quot;,
-  &quot;log-opts&quot;: {
-    &quot;max-size&quot;: &quot;10m&quot;,
-    &quot;max-file&quot;: &quot;3&quot;
-  },
-  &quot;live-restore&quot;: true
-}
-EOF
-sudo systemctl restart docker</code></pre>
-  </div>
-  <div class="note"><strong>Docker bypasses UFW.</strong> A container published with <code>-p 0.0.0.0:PORT:PORT</code> is reachable on the LAN even though UFW denies incoming. Bind published ports to <code>127.0.0.1</code> or use Tailscale Serve. The separate AI repo must follow this rule. The daemon file above also rotates container logs and keeps containers running when Docker restarts. If you already configured the NVIDIA runtime, re-run the last two lines of the NVIDIA Container Toolkit block after any edit to this file; <code>tee</code> replaces the whole file and removes the <code>nvidia</code> runtime.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">NVIDIA Container Toolkit</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey -o /tmp/nvidia-container-toolkit.asc
-gpg --dearmor &lt; /tmp/nvidia-container-toolkit.asc &gt; /tmp/nvidia-container-toolkit.gpg
-sudo install -m 0644 /tmp/nvidia-container-toolkit.gpg /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
-echo &quot;deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://nvidia.github.io/libnvidia-container/stable/deb/amd64/ /&quot; | sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list &gt;/dev/null
-sudo apt update
-sudo apt install -y nvidia-container-toolkit
-sudo nvidia-ctk runtime configure --runtime=docker
-sudo systemctl restart docker</code></pre>
-  </div>
-  <div class="note"><strong>apt needs a dearmored keyring here.</strong> NVIDIA publishes an armored key block. Earlier revisions installed it as <code>.gpg</code>, so apt reported <code>unsupported filetype</code> and <code>NO_PUBKEY</code>, and <code>nvidia-container-toolkit</code> never installed. The <code>gpg --dearmor</code> line fixes that. If you already ran the original guide, re-run this block.</div>
-  <div class="note"><strong>This is NVIDIA's flat repository.</strong> The vendor list uses an <code>$(ARCH)</code> placeholder. The guide writes <code>amd64</code> explicitly because the GTX 1660 Super is an amd64 machine. The key is under <code>/usr/share/keyrings</code> because that is NVIDIA's documented path.</div>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">GPU smoke test</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>sudo docker run --rm --gpus all ubuntu nvidia-smi</code></pre>
-  </div>
-  <p class="expected">The container prints the GTX 1660 Super and the driver version. If it fails, run <code>nvidia-smi</code> on the host first, then <code>docker info | grep -i runtime</code>. The AI repo can now use the GPU through Docker.</p>
-  <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">Docker versions</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>docker version
-docker compose version</code></pre>
-  </div>
-</section>
-
-<section id="s10">
-  <h2><span class="sec-num">10</span>Developer base: Git, GitHub CLI, Git LFS</h2>
+  <h2><span class="sec-num">08</span>Developer base: Git, GitHub CLI, Git LFS</h2>
   <p class="section-intro">Install the source-control tools Claude Code will use. The GitHub CLI from Ubuntu is 2.46, which is enough for login, key upload, and repository work. No extra repository is needed.</p>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">install</span><button class="copy-btn" type="button">Copy</button></div>
@@ -762,8 +1102,8 @@ gh --version</code></pre>
   <p class="expected">Git and Git LFS print versions. The GitHub CLI prints 2.46 or newer.</p>
 </section>
 
-<section id="s11">
-  <h2><span class="sec-num">11</span>Git and GitHub identity, keys, signing</h2>
+<section id="s09">
+  <h2><span class="sec-num">09</span>Git and GitHub identity, keys, signing</h2>
   <p class="section-intro">Set your identity, create an SSH key for GitHub, enable SSH commit signing, and authenticate the GitHub CLI. This is the foundation Claude Code inherits. Do this before the Claude Code section.</p>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">identity and defaults</span><button class="copy-btn" type="button">Copy</button></div>
@@ -828,8 +1168,8 @@ git config --global --list</code></pre>
   <p class="expected">GitHub says you authenticated successfully but does not provide shell access. That is the expected result. Commit signing is enabled when <code>commit.gpgsign</code> is true.</p>
 </section>
 
-<section id="s12">
-  <h2><span class="sec-num">12</span>Node, uv, VS Code, and Claude Code</h2>
+<section id="s10">
+  <h2><span class="sec-num">10</span>Node, uv, VS Code, and Claude Code</h2>
   <p class="section-intro">Node is for JavaScript projects and MCP servers. <code>uv</code> is the modern Python environment manager. VS Code comes from Microsoft's apt repository. Claude Code comes from Anthropic's official apt repository, so it updates with apt and does not need Node.</p>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">Node 22 and npm</span><button class="copy-btn" type="button">Copy</button></div>
@@ -903,8 +1243,8 @@ claude doctor</code></pre>
   <div class="note"><strong>Run <code>claude</code> once to sign in if you use Anthropic.</strong> The CLI prints a browser URL. Open it on the MacBook if the server has no browser session. If you use the DeepSeek endpoint in the next section, skip the Anthropic sign-in and set the environment file instead. Do not put an API key directly in <code>.bashrc</code>; the agent section uses a 600-permission file. The VS Code extension bundles its own Claude Code for the chat panel; the CLI is for terminal work and automation.</div>
 </section>
 
-<section id="s13">
-  <h2><span class="sec-num">13</span>Agent mode: Claude Code with DeepSeek (optional)</h2>
+<section id="s11">
+  <h2><span class="sec-num">11</span>Agent mode: Claude Code with DeepSeek (optional)</h2>
   <p class="section-intro">This optional section points Claude Code at the DeepSeek Anthropic-compatible endpoint. Use it for the mechanical blocks that are left: remote access, server extras, security, and the final checks. The guide stays the source of truth. The agent proposes commands, you approve them, and the HTML still works if the API is down.</p>
   <div class="note"><strong>This is optional.</strong> Skip it if you want to paste every block yourself. The rest of the guide does not depend on it.</div>
   <div class="cmd">
@@ -939,6 +1279,128 @@ claude doctor</code></pre>
   <div class="note"><strong>Run <code>claude</code> in the folder that contains <code>ubuntu-setup.html</code>, or change the path in the prompt.</strong> The agent reads the file from disk. No network fetch is needed.</div>
   <div class="note"><strong>The guide stays the source of truth. The agent proposes, you approve.</strong> Never let the agent run unattended root, change encryption, repartition, or edit system files outside the guide. Do not paste passwords, LUKS keys, or API keys into the chat. DeepSeek sees the terminal output you share.</div>
   <div class="note"><strong>You can lay back for the repetitive server blocks.</strong> Approve sudo, firewall, SSH, RDP, and disk changes yourself. If the API or network fails, the HTML still works offline. Keep the phone or pendrive copy.</div>
+</section>
+
+<div class="phase-divider" id="phase-4">
+  <p class="phase-kicker">Phase 4 of 5</p>
+  <h2 class="phase-title">GPU and home server</h2>
+  <p class="phase-meta"><span class="chip">45-75 min + reboot</span><span class="chip risk-high">High risk</span><span class="chip">Sections 12-16</span></p>
+  <p class="phase-gate"><strong>Gate:</strong> nvidia-smi works, Docker sees the GPU, Tailscale is up, SSH and UFW are active.</p>
+  <p class="phase-stop"><strong>Stop if:</strong> the driver is not loaded, Tailscale is not logged in, or the Syncthing GUI has no password.</p>
+</div>
+
+
+<section id="s12">
+  <h2><span class="sec-num">12</span>NVIDIA driver and firmware</h2>
+  <p class="section-intro">Install the Ubuntu-recommended NVIDIA driver for the GTX 1660 Super. The guide reports firmware and never flashes it automatically. Media codecs are installed with VLC in the desktop section.</p>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">driver report</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>ubuntu-drivers devices</code></pre>
+  </div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">install the recommended driver</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo ubuntu-drivers install</code></pre>
+  </div>
+  <div class="note"><strong>If <code>ubuntu-drivers install</code> crashes with a Python traceback, do not patch files in <code>/usr/lib/python3</code>.</strong> Run the fallback block instead. It reads the package that <code>ubuntu-drivers devices</code> marks <code>recommended</code>, so the driver version is still chosen by Ubuntu, not hardcoded here.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">fallback: install the recommended package</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>DRIVER=$(ubuntu-drivers devices 2&gt;/dev/null | awk &#x27;/recommended/ {print $2; exit}&#x27;)
+if [ -n &quot;$DRIVER&quot; ]; then
+  sudo apt install -y &quot;$DRIVER&quot;
+else
+  echo &quot;No recommended driver found. Read the driver report above.&quot;
+fi</code></pre>
+  </div>
+  <div class="note"><strong>If an earlier workaround edited <code>/usr/lib/python3/dist-packages/UbuntuDrivers/detect.py</code>, restore the stock helper</strong> with the next block after the driver is installed. The reinstall overwrites the local edit; the installed driver stays.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">restore the stock driver helper</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo apt reinstall -y ubuntu-drivers-common</code></pre>
+  </div>
+  <div class="note"><strong>Secure Boot:</strong> if the installer asks for a MOK password, write it down. After the next reboot, complete the blue MOK enrollment screen. If you skip it, the NVIDIA driver will not load. The guide does not force the reboot.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">firmware report</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo fwupdmgr get-devices
+sudo fwupdmgr get-updates || true</code></pre>
+  </div>
+  <div class="note"><strong>Firmware is report-only.</strong> If updates are listed, read them and apply with <code>sudo fwupdmgr update</code> when you have a recovery plan. Firmware flashing can require a reboot and a recovery key on encrypted systems.</div>
+
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">GPU monitor</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo apt install -y nvtop</code></pre>
+  </div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">after the reboot</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>nvidia-smi
+nvtop -v</code></pre>
+  </div>
+  <p class="expected">The driver and GPU appear in <code>nvidia-smi</code>. If not, reboot first, then re-run section 12. The 6GB VRAM is enough for small models and containers, not for large local inference.</p>
+</section>
+
+<section id="s13">
+  <h2><span class="sec-num">13</span>Docker and the GPU container foundation</h2>
+  <p class="section-intro">Install Docker CE from Docker's apt repository and the NVIDIA Container Toolkit from NVIDIA's repository. This prepares the GPU for containers. It installs no models and no Ollama. The separate AI repo owns that stack.</p>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Docker key and repository</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /tmp/docker.asc
+sudo install -m 0644 /tmp/docker.asc /etc/apt/keyrings/docker.asc
+sudo tee /etc/apt/sources.list.d/docker.sources &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: resolute
+Components: stable
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin</code></pre>
+  </div>
+  <div class="note"><strong>The suite is <code>resolute</code>.</strong> Docker published Ubuntu 26.04 packages on 2026-12-11. If <code>apt update</code> ever says the suite is missing, switch <code>Suites</code> to <code>noble</code> and re-run. Do not add a PPA.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">enable Docker and add your user</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo systemctl enable --now docker
+sudo usermod -aG docker &quot;$USER&quot;</code></pre>
+  </div>
+  <div class="note"><strong>Log out and back in before using Docker without sudo.</strong> Until then, use <code>sudo docker</code>. Membership in the <code>docker</code> group is effectively root on the host. This is a personal home server; keep it patched and do not run untrusted images.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Docker log rotation and live restore</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo mkdir -p /etc/docker
+sudo tee /etc/docker/daemon.json &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
+{
+  &quot;log-driver&quot;: &quot;json-file&quot;,
+  &quot;log-opts&quot;: {
+    &quot;max-size&quot;: &quot;10m&quot;,
+    &quot;max-file&quot;: &quot;3&quot;
+  },
+  &quot;live-restore&quot;: true
+}
+EOF
+sudo systemctl restart docker</code></pre>
+  </div>
+  <div class="note"><strong>Docker bypasses UFW.</strong> A container published with <code>-p 0.0.0.0:PORT:PORT</code> is reachable on the LAN even though UFW denies incoming. Bind published ports to <code>127.0.0.1</code> or use Tailscale Serve. The separate AI repo must follow this rule. The daemon file above also rotates container logs and keeps containers running when Docker restarts. If you already configured the NVIDIA runtime, re-run the last two lines of the NVIDIA Container Toolkit block after any edit to this file; <code>tee</code> replaces the whole file and removes the <code>nvidia</code> runtime.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">NVIDIA Container Toolkit</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey -o /tmp/nvidia-container-toolkit.asc
+gpg --dearmor &lt; /tmp/nvidia-container-toolkit.asc &gt; /tmp/nvidia-container-toolkit.gpg
+sudo install -m 0644 /tmp/nvidia-container-toolkit.gpg /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+echo &quot;deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://nvidia.github.io/libnvidia-container/stable/deb/amd64/ /&quot; | sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list &gt;/dev/null
+sudo apt update
+sudo apt install -y nvidia-container-toolkit
+sudo nvidia-ctk runtime configure --runtime=docker
+sudo systemctl restart docker</code></pre>
+  </div>
+  <div class="note"><strong>apt needs a dearmored keyring here.</strong> NVIDIA publishes an armored key block. Earlier revisions installed it as <code>.gpg</code>, so apt reported <code>unsupported filetype</code> and <code>NO_PUBKEY</code>, and <code>nvidia-container-toolkit</code> never installed. The <code>gpg --dearmor</code> line fixes that. If you already ran the original guide, re-run this block.</div>
+  <div class="note"><strong>This is NVIDIA's flat repository.</strong> The vendor list uses an <code>$(ARCH)</code> placeholder. The guide writes <code>amd64</code> explicitly because the GTX 1660 Super is an amd64 machine. The key is under <code>/usr/share/keyrings</code> because that is NVIDIA's documented path.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">GPU smoke test</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>sudo docker run --rm --gpus all ubuntu nvidia-smi</code></pre>
+  </div>
+  <p class="expected">The container prints the GTX 1660 Super and the driver version. If it fails, run <code>nvidia-smi</code> on the host first, then <code>docker info | grep -i runtime</code>. The AI repo can now use the GPU through Docker.</p>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Docker versions</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>docker version
+docker compose version</code></pre>
+  </div>
 </section>
 
 <section id="s14">
@@ -1052,6 +1514,15 @@ sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.ta
   <div class="note"><strong>This is deliberate for a home server.</strong> The screen may still blank, but SSH, RDP, and Cockpit keep working. To allow suspend again, run <code>sudo systemctl unmask sleep.target suspend.target hibernate.target hybrid-sleep.target</code> and restore the power setting.</div>
   <p class="expected">The Syncthing GUI is reachable only on the tailnet, and the machine does not suspend on AC power.</p>
 </section>
+
+<div class="phase-divider" id="phase-5">
+  <p class="phase-kicker">Phase 5 of 5</p>
+  <h2 class="phase-title">Safety and finish</h2>
+  <p class="phase-meta"><span class="chip">15-20 min</span><span class="chip risk-low">Low risk</span><span class="chip">Sections 17-19</span></p>
+  <p class="phase-gate"><strong>Gate:</strong> updates are clean, telemetry is gone, and the final check passes.</p>
+  <p class="phase-stop"><strong>Stop if:</strong> restic has no external disk. Skip it and say so.</p>
+</div>
+
 
 <section id="s17">
   <h2><span class="sec-num">17</span>Security, updates, and telemetry</h2>
@@ -1175,8 +1646,9 @@ sudo fwupdmgr get-updates 2&gt;/dev/null || true</code></pre>
   </table>
   <p class="expected">If every row passes, the room PC is ready. Re-copy <code>ubuntu-setup.html</code> to the pendrive the next time the guide changes. The AI stack stays in the separate repository.</p>
 </section>
-</main></main>
-
+</div>
+</div>
+</main>
 <footer class="site-footer">
   <div class="shell footer-row">
     <p>formato-linux. Works offline. Re-running any block is safe.</p>
@@ -1184,6 +1656,54 @@ sudo fwupdmgr get-updates 2&gt;/dev/null || true</code></pre>
   </div>
 </footer>
 
+<noscript><style>.view-tabs{display:none}#overview{display:none!important}#guide{display:block!important}</style></noscript>
+<script>
+(function () {
+  var tabs = [document.getElementById('tab-overview'), document.getElementById('tab-guide')];
+  var panels = { overview: document.getElementById('overview'), guide: document.getElementById('guide') };
+  function activate(name, target) {
+    var isOverview = name === 'overview';
+    panels.overview.hidden = !isOverview;
+    panels.guide.hidden = isOverview;
+    tabs[0].setAttribute('aria-selected', String(isOverview));
+    tabs[1].setAttribute('aria-selected', String(!isOverview));
+    tabs[0].tabIndex = isOverview ? 0 : -1;
+    tabs[1].tabIndex = isOverview ? -1 : 0;
+    if (target) {
+      var el = document.getElementById(target);
+      if (el) { el.scrollIntoView({ block: 'start' }); return; }
+    }
+    window.scrollTo(0, 0);
+  }
+  function route() {
+    var h = location.hash.replace('#', '');
+    if (/^s\d\d$/.test(h)) { activate('guide', h); return; }
+    if (/^phase-\d$/.test(h)) { activate('guide', h); return; }
+    if (h === 'guide' || h === 'start') { activate('guide', h === 'start' ? 'start' : null); return; }
+    if (h === 'overview') { activate('overview'); return; }
+    var el = h ? document.getElementById(h) : null;
+    if (el && panels.overview.contains(el)) { activate('overview', h); return; }
+    activate('overview');
+  }
+  function select(name) {
+    if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+    activate(name);
+  }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { select(i === 0 ? 'overview' : 'guide'); });
+    tab.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') {
+        e.preventDefault();
+        var next = e.key === 'Home' ? 0 : e.key === 'End' ? 1 : (i + 1) % 2;
+        tabs[next].focus();
+        select(next === 0 ? 'overview' : 'guide');
+      }
+    });
+  });
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
 <script>
 (function () {
   function flash(btn, message) {

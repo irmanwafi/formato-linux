@@ -84,6 +84,7 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 - Light, dark, and 360px layouts were captured. Page-level horizontal overflow was false at 360px. Individual command blocks scroll horizontally inside their own boxes, which preserves copyable lines.
 - Print emulation hid the Copy buttons and the header, and switched to a white background.
 - Revision 3 (2026-12-13): 20 sections, 92 Copy buttons, 91 shell blocks plus the agent prompt. All blocks render, the Copy button works, and light, dark, and 360px layouts pass with no page-level overflow. The guide was exercised on the GTX 1660 Super machine, including Chrome before snap removal, the NVIDIA Container Toolkit, UFW, Tailscale, SSH, Cockpit, and the Chrome X11 paste fix. The optional restic and DeepSeek agent blocks were not part of the acceptance run. Section 19 is the acceptance test.
+- Revision 4 (2026-12-13): two views (Overview + Guide), 20 sections, 92 Copy buttons, 91 shell blocks plus the agent prompt, and five phase dividers. The Overview adds the 60-second map, superbike legend, phase gates, recovery board, and glossary. The developer sections now precede the GPU and Docker sections. Tabs and deep links work; light, dark, and 360px pass; the Copy button works on the Guide tab. Section 19 remains the acceptance test.
 
 ## Open risks
 

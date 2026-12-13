@@ -10,6 +10,7 @@ Keep this file on the machine and in the repo.
 - UFW: deny incoming, allow outgoing, allow all on `tailscale0`
 - Never port-forward 22, 3389, or 9090 on the router
 - State checked: 2026-12-13
+- Views: in `ubuntu-setup.html`, the Overview tab is the map; the Guide tab has the command blocks.
 
 ## Already running
 
@@ -89,8 +90,8 @@ Use the printed HTTPS URL from the MacBook. Do not use `tailscale funnel`; that 
 - Cockpit and RDP use the tailnet. Never port-forward them.
 - Set the Syncthing GUI username and password before running `tailscale serve`.
 - Chrome is pinned to X11 so Bitwarden copy/paste works. To undo: `rm ~/.local/share/applications/google-chrome.desktop` and reopen Chrome.
-- Agent mode: section 13 of the guide sets the DeepSeek endpoint for Claude Code. Keep the key in `~/.config/claude-code/deepseek.env`, mode 600, and never in this repo.
-- The setup guide is `ubuntu-setup.html` (revision 3). Re-copy it to the pendrive if you keep one.
+- Agent mode: section 11 of the guide sets the DeepSeek endpoint for Claude Code. Keep the key in `~/.config/claude-code/deepseek.env`, mode 600, and never in this repo.
+- The setup guide is `ubuntu-setup.html` (revision 4). Re-copy it to the pendrive if you keep one.
 
 ## Monthly maintenance
 
@@ -119,5 +120,5 @@ systemctl status syncthing@litchirays.service
 ## Still optional
 
 - restic backups: needs an external disk. See `ubuntu-setup.html` section 18.
-- GitHub verified commits: the SSH signing key is not uploaded. See `ubuntu-setup.html` section 11.
+- GitHub verified commits: the SSH signing key is not uploaded. See `ubuntu-setup.html` section 09.
 - Ubuntu Pro: optional, check with `sudo pro status`.

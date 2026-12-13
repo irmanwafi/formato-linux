@@ -36,6 +36,7 @@ Lit pastes each block into the target machine by hand. There is no installer to 
 - Stock Ubuntu 26.04.1 GNOME 50, Wayland, Yaru theme, and stock wallpaper. No macOS theme, no Plank, no custom icons or cursors, no wallpaper change.
 - APT-first. No Snap apps. The guide removes snapd only on a Classic install, after the preflight confirms `snap list pc-kernel` is empty. On TPM FDE or Hybrid Classic, snapd is part of the boot chain and must stay.
 - Order: install Chrome before removing snapd so the reader keeps a browser. Personal desktop apps come before developer tools; GPU, Docker, remote access, and UFW come last.
+- The page has two views: Overview is the map (60-second TLDR, bike legend, phase gates, recovery board, glossary); Guide is the authoritative runbook. The Overview may summarize and link, never duplicate command blocks.
 - Replace the Ubuntu Firefox and Thunderbird snap stubs with the official Mozilla debs and pins. Use the official Claude Code apt repo, not the native installer.
 - Tailscale is the private network. OpenSSH is allowed only as the deliberate exception below, restricted to `tailscale0`, key-only, no root login, no password login. RDP and Cockpit are also tailnet-only. Never port-forward 22, 3389, or 9090.
 - NVIDIA: install the Ubuntu-recommended driver and the NVIDIA Container Toolkit because the target has a GTX 1660 Super and Lit chose the GPU stack. Never install a hardcoded driver version.
@@ -59,7 +60,7 @@ Lit pastes each block into the target machine by hand. There is no installer to 
 
 1. `grep -nE 'href="http|src="http|@import|url\(http' xubuntu-setup.html ubuntu-setup.html` must return nothing.
 2. No em dashes in any tracked file.
-3. Open the page in a browser, click at least one Copy button, screenshot light, dark, and 360px wide. No horizontal overflow. If Playwright blocks `file://`, serve the single file over a local HTTP server and state that in the report; also verify the static self-containment grep.
+3. Open both tabs in a browser, click at least one Copy button on the Guide tab, and screenshot light, dark, and 360px wide for both tabs. No horizontal overflow. Test the tab switch and a phase deep link. If Playwright blocks `file://`, serve the single file over a local HTTP server and state that in the report; also verify the static self-containment grep.
 4. Spot-check a few `<code>` blocks' rendered text against the intended commands (heredocs, `&&`, `2>&1`, and `&format=deb` are the usual escape failures). For the Ubuntu guide, run a parser comparison over every command block.
 5. For the Ubuntu guide, run the preflight on the target machine before the snap removal block, and confirm Chrome is installed. If `snap list pc-kernel` returns a kernel snap, do not purge snapd.
 
