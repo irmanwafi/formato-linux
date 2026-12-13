@@ -35,6 +35,8 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 | Ptyxis | Desktop file `org.gnome.Ptyxis.desktop`. Font keys are `org.gnome.Ptyxis use-system-font` and `org.gnome.Ptyxis font-name`. Open Ptyxis once if the keys are missing. |
 | Papers | Desktop file `org.gnome.Papers.desktop`. Used in the ArtCraft revert block. |
 
+- Claude Code with DeepSeek: the DeepSeek docs use ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic, ANTHROPIC_AUTH_TOKEN as the DeepSeek API key, ANTHROPIC_MODEL=deepseek-flash[1m], and the OPUS, SONNET, HAIKU, subagent, effort, and compact variables. Store them in ~/.config/claude-code/deepseek.env (mode 600) and source the file before claude. /login is the Anthropic account flow and is not used with the DeepSeek endpoint; "Not logged in" can be cosmetic. A literal <your DeepSeek API Key> in a shell is parsed as a redirection, so use the quoted placeholder in the file and replace it with the real key. The guide's section 11 creates the file.
+
 ## Personal apps and notes
 
 - Obsidian official vendor deb: GitHub repo `obsidianmd/obsidian-releases`, latest checked `v1.15.1`, asset `obsidian_1.15.1_amd64.deb`, 107,976,848 bytes. Package `obsidian`, installed size about 347 MB, desktop ID `md.obsidian.Obsidian.desktop`, binaries under `/opt/Obsidian`, `/usr/bin/obsidian`, and `/opt/Obsidian/obsidian-cli`. The deb postinst installs an AppArmor profile on Ubuntu 24+. There is no Obsidian apt repository. The guide resolves the latest release with the GitHub API and verifies the published SHA256 digest before `apt install`. Re-run the block to update.

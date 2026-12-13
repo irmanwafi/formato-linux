@@ -19,6 +19,7 @@ Lit pastes each block into the target machine by hand. There is no installer to 
 - `99-archive/docs/theme/fonts/`: the Geist woff2 files both guides embed as base64. Keep them.
 - `README.md`: one page. Explains how to open and follow both guides.
 - `REMOTE-ACCESS.md`: the TLDR for the tailnet, MacBook SSH key, Cockpit, RDP, Syncthing, UFW, and maintenance. Keep the machine-specific values current.
+- `PC01-STATUS.md`: the current PC01 machine state, pending MacBook steps, guardrails, and DeepSeek/Claude Code notes. Read it and `REMOTE-ACCESS.md` before continuing room PC work.
 - The root stays two product HTMLs plus the repo docs. Anything else goes in `99-archive/` or is deleted.
 
 ## Rules for xubuntu-setup.html
@@ -69,3 +70,7 @@ Lit pastes each block into the target machine by hand. There is no installer to 
 - Commit and push after each verified change. Lit copies the relevant HTML to a pendrive; remind about re-copying it when the guide changes.
 - When adding an app: add a section with the official channel, verify the URL with curl first, and record the facts in the matching research notes file.
 - Do not grow the root. The root holds the two product HTMLs plus the repo docs. Anything not needed to follow a guide goes in `99-archive/` or is deleted (git history keeps it).
+
+## PC01 handoff
+
+Read `PC01-STATUS.md` and `REMOTE-ACCESS.md` before changing the room PC or continuing from the MacBook. The PC is set up locally. The MacBook Tailscale login, SSH public key, and Syncthing GUI authentication are the main pending items. Never put secrets in the repo. Do not port-forward. Do not run unattended root. `/login` is the Anthropic account flow; with the DeepSeek endpoint, source the env file and do not use `/login`.

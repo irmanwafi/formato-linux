@@ -1,6 +1,6 @@
 # Remote access TLDR
 
-Keep this file on the machine and in the repo.
+Keep this file on the machine and in the repo. For the full machine state and the MacBook resume checklist, read `PC01-STATUS.md`.
 
 - Node: `pc01`
 - Tailscale IP: `100.78.91.13`

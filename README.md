@@ -28,6 +28,10 @@ The local AI stack is not in this guide. It belongs in the separate AI repo. The
 
 `REMOTE-ACCESS.md` is the short version for day-to-day use: the Tailscale node, MacBook SSH key, Cockpit and RDP URLs, Syncthing GUI note, UFW rules, LUKS reboot caveat, and the monthly update block.
 
+## PC01 status and MacBook handoff
+
+`PC01-STATUS.md` is the current state of the room PC and the resume checklist for the MacBook. Read it before continuing on either machine.
+
 ## If something fails
 
 Read the last error lines, fix the cause, paste the block again. Every block is safe to re-run. The Xubuntu stock look comes back under Settings, Appearance; the Ubuntu stock look is already the default.
