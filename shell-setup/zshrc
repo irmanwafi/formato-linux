@@ -1,5 +1,5 @@
 # ============================================================
-# formato-linux  99-archive/shell/zshrc
+# formato-linux  shell-setup/zshrc
 # Linux port of the MacBook ~/.zshrc. The MacBook file is the
 # source of truth; update this copy after changing it there.
 # Install steps: see README.md in this folder.

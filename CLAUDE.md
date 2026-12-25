@@ -20,7 +20,8 @@ Lit pastes each block into the target machine by hand. There is no installer to 
 - `README.md`: one page. Explains how to open and follow both guides.
 - `REMOTE-ACCESS.md`: the TLDR for the tailnet, MacBook SSH key, Cockpit, RDP, Syncthing, UFW, and maintenance. Keep the machine-specific values current.
 - `PC01-STATUS.md`: the current PC01 machine state, pending MacBook steps, guardrails, and DeepSeek/Claude Code notes. Read it and `REMOTE-ACCESS.md` before continuing room PC work.
-- The root stays two product HTMLs plus the repo docs. Anything else goes in `99-archive/` or is deleted.
+- `shell-setup/`: the Linux port of the MacBook shell (`zshrc` plus install `README.md`). Setup material, kept at the root by Lit's call. The MacBook `~/.zshrc` is the source of truth; update the port when it changes. Never merge this into the guides' HTML or into the target machine's existing `.bashrc`.
+- The root stays two product HTMLs, the repo docs, and `shell-setup/`. Anything else goes in `99-archive/` or is deleted.
 
 ## Rules for xubuntu-setup.html
 

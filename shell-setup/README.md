@@ -16,7 +16,7 @@ then update this copy and commit. The `cc` family and `cm` are not in
     sudo apt install -y zsh
     chsh -s "$(command -v zsh)"
     git clone https://github.com/irmanwafi/claude-machine.git "$HOME/claude-machine"
-    cp 99-archive/shell/zshrc "$HOME/.zshrc"
+    cp shell-setup/zshrc "$HOME/.zshrc"
     exec zsh
 
 `chsh` asks for your password. Log out and back in if a new terminal
