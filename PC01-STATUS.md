@@ -14,21 +14,21 @@ Do not put passwords, private keys, API keys, or the DeepSeek key in this repo. 
 | User | `litchirays` |
 | Sudo | same user password |
 | OS | Ubuntu 26.04.1 LTS, GNOME Shell 50.1, Wayland |
-| Kernel | `7.0.0-48-generic` |
+| Kernel | `7.0.0-56-generic` |
 | Architecture | x86-64 |
 | GPU | NVIDIA GeForce GTX 1660 SUPER |
 | NVIDIA driver | 620.73.04 |
 | Disk | 465.8 GB NVMe, root `/dev/nvme0n1p2` ext4 |
 | Disk encryption | none. No LUKS, no boot passphrase |
 | Docker | 29.10.2 with the `nvidia` runtime |
-| LAN IP | `192.168.1.6` (may change) |
+| LAN IP | `192.168.1.10` (may change) |
 | Tailscale IPv4 | `100.78.91.13` |
 | Tailscale IPv6 | `fd7a:115c:a1e0::801:5bfd` |
 | Tailscale DNS | `pc01.tail04dbf9.ts.net` |
 | Tailnet | `tail04dbf9.ts.net` |
 | Tailscale account | `irmandecode@gmail.com` (Irman) |
 | Tailscale console | `https://console.tailscale.com/admin/machines` |
-| Tailscale version | 1.106.5 |
+| Tailscale version | 1.106.6 |
 | Syncthing device ID | `ACBT25M-HMLHJ7L-BY5LETL-GABTDIW-3KTSPYI-AME26VR-B6VA4GJ-APUUUQX` |
 
 ## Done and verified
@@ -119,9 +119,7 @@ Do not run the serve block before the GUI username and password are set. Do not 
 
 ## Claude Code, GLM, and DeepSeek
 
-Set up on 2026-12-26 from the private `claude-machine` repo, which owns all Claude and AI agent setup. Plain `claude` and Claude Desktop use the Anthropic account. `claude-glm` and `claude-ds` use the other providers. Keys are in `~/.config/claude-machine/.env`, mode 600.
-
-The earlier `~/.config/claude-code/deepseek.env` method is retired. Do not add provider variables to `.bashrc`: they redirect every `claude` command.
+Set up on 2026-12-26 and documented only in the private `claude-machine` repo, along with the terminal shortcuts. Do not add provider variables to `.bashrc`: they redirect every `claude` command.
 
 ## Google Drive
 
