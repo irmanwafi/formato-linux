@@ -35,7 +35,8 @@ Checked 2026-12-12 against primary sources and the Ubuntu archive. Read this bef
 | Ptyxis | Desktop file `org.gnome.Ptyxis.desktop`. Font keys are `org.gnome.Ptyxis use-system-font` and `org.gnome.Ptyxis font-name`. Open Ptyxis once if the keys are missing. |
 | Papers | Desktop file `org.gnome.Papers.desktop`. Used in the ArtCraft revert block. |
 
-- Claude Code with DeepSeek: the DeepSeek docs use ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic, ANTHROPIC_AUTH_TOKEN as the DeepSeek API key, ANTHROPIC_MODEL=deepseek-flash[1m], and the OPUS, SONNET, HAIKU, subagent, effort, and compact variables. Store them in ~/.config/claude-code/deepseek.env (mode 600) and source the file before claude. /login is the Anthropic account flow and is not used with the DeepSeek endpoint; "Not logged in" can be cosmetic. A literal <your DeepSeek API Key> in a shell is parsed as a redirection, so use the quoted placeholder in the file and replace it with the real key. The guide's section 11 creates the file.
+- Claude Code with GLM or DeepSeek: owned by the private `claude-machine` repo since 2026-12-26. The guide only runs its `07-bootstrap/linux-providers.sh`.
+- Google Drive: GNOME 50 removed the Files integration. rclone 1.76.1 from `https://downloads.rclone.org`, checked against `SHA256SUMS`; the Ubuntu 26.04 package is 1.60.1. rclone's shared Google client ID is being retired during 2026, so an own client ID is needed. Checked 2026-12-26 on PC01.
 
 ## Personal apps and notes
 

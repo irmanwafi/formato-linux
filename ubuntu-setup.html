@@ -981,6 +981,12 @@ sudo systemctl enable --now syncthing@$USER.service</code></pre>
   <div class="note"><strong>Syncthing runs as your user at boot.</strong> Open <code>http://127.0.0.1:8384</code> on the room PC, set a GUI username and password, add the Obsidian vault folder, and add the MacBook device. The service is not exposed to the LAN. The GUI stays local until the server extras section; set a username and password before you expose it.</div>
   
   <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">Google Drive in Files (optional)</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>curl -fsSL https://raw.githubusercontent.com/irmanwafi/formato-linux/main/google-drive/setup.sh -o /tmp/google-drive-setup.sh
+bash /tmp/google-drive-setup.sh gdrive GoogleDrive &quot;Google Drive&quot;</code></pre>
+  </div>
+  <div class="note"><strong>Ubuntu 26.04 removed Google Drive from Files.</strong> This mounts it as a folder with rclone and reconnects at login. The first run asks for your own Google client ID and secret; the repo README explains how to make them. The folder is the real Drive, so deleting a file there deletes it from Google Drive.</div>
+  <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">Telegram</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>flatpak install --user -y --noninteractive flathub org.telegram.desktop</code></pre>
   </div>
@@ -1240,43 +1246,34 @@ sudo apt install -y claude-code</code></pre>
 claude --version
 claude doctor</code></pre>
   </div>
-  <div class="note"><strong>Run <code>claude</code> once to sign in if you use Anthropic.</strong> The CLI prints a browser URL. Open it on the MacBook if the server has no browser session. If you use the DeepSeek endpoint in the next section, skip the Anthropic sign-in and set the environment file instead. Do not put an API key directly in <code>.bashrc</code>; the agent section uses a 600-permission file. The VS Code extension bundles its own Claude Code for the chat panel; the CLI is for terminal work and automation.</div>
+  <div class="note"><strong>Run <code>claude</code> once to sign in if you use Anthropic.</strong> The CLI prints a browser URL. Open it on the MacBook if the server has no browser session. If you only use GLM or DeepSeek from the next section, you can skip the Anthropic sign-in. Do not put an API key directly in <code>.bashrc</code>; the agent section uses a 600-permission file. The VS Code extension bundles its own Claude Code for the chat panel; the CLI is for terminal work and automation.</div>
 </section>
 
 <section id="s11">
   <h2><span class="sec-num">11</span>Agent mode: Claude Code with DeepSeek (optional)</h2>
-  <p class="section-intro">This optional section points Claude Code at the DeepSeek Anthropic-compatible endpoint. Use it for the mechanical blocks that are left: remote access, server extras, security, and the final checks. The guide stays the source of truth. The agent proposes commands, you approve them, and the HTML still works if the API is down.</p>
+  <p class="section-intro">This optional section adds the GLM and DeepSeek launchers for Claude Code. Use it for the mechanical blocks that are left: remote access, server extras, security, and the final checks. The guide stays the source of truth. The agent proposes commands, you approve them, and the HTML still works if the API is down.</p>
   <div class="note"><strong>This is optional.</strong> Skip it if you want to paste every block yourself. The rest of the guide does not depend on it.</div>
   <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">DeepSeek environment</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>mkdir -p &quot;$HOME/.config/claude-code&quot;
-tee &quot;$HOME/.config/claude-code/deepseek.env&quot; &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
-export ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic
-export ANTHROPIC_AUTH_TOKEN=&quot;PASTE_YOUR_DEEPSEEK_API_KEY_HERE&quot;
-export ANTHROPIC_MODEL=&quot;deepseek-flash[1m]&quot;
-export ANTHROPIC_DEFAULT_OPUS_MODEL=&quot;deepseek-flash[1m]&quot;
-export ANTHROPIC_DEFAULT_SONNET_MODEL=&quot;deepseek-flash[1m]&quot;
-export ANTHROPIC_DEFAULT_HAIKU_MODEL=&quot;deepseek-flash&quot;
-export CLAUDE_CODE_SUBAGENT_MODEL=&quot;deepseek-flash&quot;
-export CLAUDE_CODE_EFFORT_LEVEL=&quot;max&quot;
-export CLAUDE_CODE_AUTO_COMPACT_WINDOW=&quot;786432&quot;
-EOF
-chmod 600 &quot;$HOME/.config/claude-code/deepseek.env&quot;
-grep -q &#x27;claude-code/deepseek.env&#x27; &quot;$HOME/.bashrc&quot; || printf &#x27;%s\n&#x27; &#x27;source &quot;$HOME/.config/claude-code/deepseek.env&quot;&#x27; &gt;&gt; &quot;$HOME/.bashrc&quot;</code></pre>
+    <div class="cmd-head"><span class="cmd-label">GLM and DeepSeek launchers</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>[ -e &quot;$HOME/claude-machine&quot; ] || gh repo clone irmanwafi/claude-machine &quot;$HOME/claude-machine&quot;
+&quot;$HOME/claude-machine/07-bootstrap/linux-providers.sh&quot;</code></pre>
   </div>
-  <div class="note"><strong>Replace the placeholder with your DeepSeek API key.</strong> Run <code>nano ~/.config/claude-code/deepseek.env</code>, paste the real key, and save. The file is mode 600. Never commit it, paste it into the agent, or put it in this HTML. The repository is public.</div>
+  <div class="note"><strong>All Claude and AI agent setup lives in the private <code>claude-machine</code> repo.</strong> This block needs the GitHub login from section 09. It adds the <code>claude-glm</code> and <code>claude-ds</code> commands. Plain <code>claude</code> and Claude Desktop stay on your Anthropic account.</div>
   <div class="cmd">
-    <div class="cmd-head"><span class="cmd-label">load and verify DeepSeek</span><button class="copy-btn" type="button">Copy</button></div>
-    <pre><code>source &quot;$HOME/.config/claude-code/deepseek.env&quot;
-claude --version
-claude doctor</code></pre>
+    <div class="cmd-head"><span class="cmd-label">add the API keys</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>nano &quot;$HOME/.config/claude-machine/.env&quot;</code></pre>
   </div>
-  <div class="note"><strong>Open a new terminal or run <code>source ~/.config/claude-code/deepseek.env</code> before starting Claude Code.</strong> The login section above is for Anthropic accounts. With the DeepSeek endpoint, the environment file replaces that login.</div>
+  <div class="note"><strong>Paste each key right after its <code>=</code>.</strong> Fill <code>ZAI_API_KEY</code> for GLM and <code>DEEPSEEK_API_KEY</code> for DeepSeek, then save. The file is mode 600. Never commit it, paste it into the agent, or put it in this HTML. This repository is public.</div>
+  <div class="cmd">
+    <div class="cmd-head"><span class="cmd-label">verify in a new terminal</span><button class="copy-btn" type="button">Copy</button></div>
+    <pre><code>claude-ds -p &quot;Reply OK&quot;</code></pre>
+  </div>
+  <div class="note"><strong>Open a new terminal first.</strong> If the command seems to hang, the key is usually wrong: press Ctrl+C and check the file. Do not put provider variables in <code>.bashrc</code>; they redirect every <code>claude</code> command.</div>
   <div class="cmd">
     <div class="cmd-head"><span class="cmd-label">agent prompt</span><button class="copy-btn" type="button">Copy</button></div>
     <pre><code>Read ubuntu-setup.html. Start at section 14 and execute it top to bottom, one command block at a time. Show me the exact command before you run it. Wait for my approval before every sudo command. After each block, run the block&#x27;s verification and report the result. If a block fails, stop and explain the error. Do not invent commands and do not edit the guide.</code></pre>
   </div>
-  <div class="note"><strong>Run <code>claude</code> in the folder that contains <code>ubuntu-setup.html</code>, or change the path in the prompt.</strong> The agent reads the file from disk. No network fetch is needed.</div>
+  <div class="note"><strong>Run <code>claude-ds</code> in the folder that contains <code>ubuntu-setup.html</code>, or change the path in the prompt.</strong> The agent reads the file from disk. No network fetch is needed.</div>
   <div class="note"><strong>The guide stays the source of truth. The agent proposes, you approve.</strong> Never let the agent run unattended root, change encryption, repartition, or edit system files outside the guide. Do not paste passwords, LUKS keys, or API keys into the chat. DeepSeek sees the terminal output you share.</div>
   <div class="note"><strong>You can lay back for the repetitive server blocks.</strong> Approve sudo, firewall, SSH, RDP, and disk changes yourself. If the API or network fails, the HTML still works offline. Keep the phone or pendrive copy.</div>
 </section>

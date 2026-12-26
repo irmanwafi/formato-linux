@@ -1,6 +1,6 @@
 # PC01 status and MacBook handoff
 
-Last updated: 2026-12-13
+Last updated: 2026-12-26
 
 Read this with `REMOTE-ACCESS.md` before continuing work on the room PC. Claude Code on the MacBook or on PC01 should read both files before changing anything.
 
@@ -104,7 +104,6 @@ Do not run the serve block before the GUI username and password are set. Do not 
 7. Optional RDP: Settings > System > Remote Desktop on PC01. Enable it, set credentials, then connect from the MacBook to `pc01.tail04dbf9.ts.net:3389` with Windows App.
 8. Optional restic backups: needs an external disk.
 9. Optional GitHub Verified badge: automatic signing is off and the SSH signing key is not uploaded to GitHub. Upload only the signing key if wanted, then re-enable signing as described in Git signing. The public key fingerprint is `SHA256:DHjgHLeB+ZXsNqM5WME3RdwpQbfitMrogNcVbIjVIJQ`.
-10. Optional DeepSeek agent on PC01: see the section below.
 
 ## Guardrails for Claude Code
 
@@ -118,38 +117,15 @@ Do not run the serve block before the GUI username and password are set. Do not 
 - The guide's command blocks are the contract. Prefer them over ad hoc commands.
 - The MacBook public key goes in `authorized_keys`; never paste a private key.
 
-## Claude Code with DeepSeek
+## Claude Code, GLM, and DeepSeek
 
-`/login` is the Anthropic account flow. It is not used with the DeepSeek endpoint. The "Not logged in" status refers to Anthropic and can appear while the DeepSeek endpoint still works. Test with a real prompt, not with `/login`.
+Set up on 2026-12-26 from the private `claude-machine` repo, which owns all Claude and AI agent setup. Plain `claude` and Claude Desktop use the Anthropic account. `claude-glm` and `claude-ds` use the other providers. Keys are in `~/.config/claude-machine/.env`, mode 600.
 
-The DeepSeek environment block:
+The earlier `~/.config/claude-code/deepseek.env` method is retired. Do not add provider variables to `.bashrc`: they redirect every `claude` command.
 
-```bash
-export ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic
-export ANTHROPIC_AUTH_TOKEN="<your DeepSeek API Key>"
-export ANTHROPIC_MODEL="deepseek-flash[1m]"
-export ANTHROPIC_DEFAULT_OPUS_MODEL="deepseek-flash[1m]"
-export ANTHROPIC_DEFAULT_SONNET_MODEL="deepseek-flash[1m]"
-export ANTHROPIC_DEFAULT_HAIKU_MODEL="deepseek-flash"
-export CLAUDE_CODE_SUBAGENT_MODEL="deepseek-flash"
-export CLAUDE_CODE_EFFORT_LEVEL="max"
-export CLAUDE_CODE_AUTO_COMPACT_WINDOW="786432"
-```
+## Google Drive
 
-- Create `~/.config/claude-code/deepseek.env` with mode 600.
-- Replace `<your DeepSeek API Key>` with the real DeepSeek API key. Quote the value.
-- Source the file in the same shell that launches Claude Code:
-
-```bash
-source "$HOME/.config/claude-code/deepseek.env"
-claude --version
-claude doctor
-```
-
-- The guide's section 11 creates the file and adds the `source` line to `.bashrc`.
-- `claude doctor` may still report "Not logged in" for Anthropic. If a normal prompt works, the DeepSeek endpoint is fine.
-- If you paste the literal `<your DeepSeek API Key>` into a shell, the `<` is parsed as a redirection and the token is empty. Use the quoted placeholder in the file, then replace it with the real key.
-- Do not put the real key in this file, the guide, the repo, or the chat.
+Two accounts are mounted in Files with rclone, and set to reconnect at login. Setup: `google-drive/setup.sh`. If a folder is empty, run `systemctl --user restart gdrive`, or the same with the second account's name.
 
 ## Repo state
 
@@ -170,4 +146,5 @@ claude doctor
 - [ ] RDP decided and configured if wanted.
 - [ ] restic decided if an external disk is available.
 - [ ] GitHub Verified badge decided (automatic signing is off for now).
-- [ ] DeepSeek env file set on any machine that needs agent mode.
+- [x] GLM and DeepSeek launchers on PC01.
+- [x] Google Drive in Files on PC01.

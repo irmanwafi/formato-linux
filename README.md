@@ -22,7 +22,19 @@ Read the preflight before the snap removal block. Section 03 installs Chrome fir
 
 The guide deliberately installs OpenSSH, restricted to the Tailscale interface, and enables UFW with a tailnet-only rule. That is the one exception to the older no-SSH rule. Do not port-forward SSH, RDP, or Cockpit on the router.
 
-The local AI stack is not in this guide. It belongs in the separate AI repo. The Ubuntu guide stops at the GPU container foundation. The optional agent mode only points Claude Code at a DeepSeek API; it installs no local models.
+The local AI stack is not in this guide. It belongs in the separate AI repo. The Ubuntu guide stops at the GPU container foundation. The optional agent mode uses the GLM and DeepSeek launchers from the private `claude-machine` repo, which owns all Claude and AI agent setup; it installs no local models.
+
+## Google Drive in Files
+
+Ubuntu 26.04 removed Google Drive from Files. `google-drive/setup.sh` brings it back as a folder with rclone. Run it once per account:
+
+```bash
+bash google-drive/setup.sh gdrive GoogleDrive "Google Drive"
+```
+
+The first run asks for a Google client ID and secret. Create them once by following https://rclone.org/drive/#making-your-own-client-id: choose External and Desktop app, and publish the app, or the sign-in expires every 7 days. Google asks for a homepage and a privacy policy link before it allows publishing. Later accounts reuse the same codes. For a second account, use another name and folder, and add its email as a fourth value to catch a wrong sign-in.
+
+The folder is the real Drive: deleting a file there deletes it from Google Drive.
 
 ## Remote access TLDR
 

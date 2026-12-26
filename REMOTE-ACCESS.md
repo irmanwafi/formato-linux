@@ -90,7 +90,7 @@ Use the printed HTTPS URL from the MacBook. Do not use `tailscale funnel`; that 
 - Cockpit and RDP use the tailnet. Never port-forward them.
 - Set the Syncthing GUI username and password before running `tailscale serve`.
 - Chrome is pinned to X11 so Bitwarden copy/paste works. To undo: `rm ~/.local/share/applications/google-chrome.desktop` and reopen Chrome.
-- Agent mode: section 11 of the guide sets the DeepSeek endpoint for Claude Code. Keep the key in `~/.config/claude-code/deepseek.env`, mode 600, and never in this repo.
+- Agent mode: section 11 of the guide installs the GLM and DeepSeek launchers from `claude-machine`. Keys stay in `~/.config/claude-machine/.env`, mode 600, and never in this repo.
 - The setup guide is `ubuntu-setup.html` (revision 4). Re-copy it to the pendrive if you keep one.
 
 ## Monthly maintenance
